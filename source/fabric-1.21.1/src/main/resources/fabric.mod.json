@@ -8,6 +8,7 @@
     "Alolan Xardas"
   ],
   "license": "MIT",
+  "icon": "assets/nekoroworldsetup/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [

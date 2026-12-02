@@ -6,6 +6,8 @@ license = "MIT"
     modId = "nekoroworldsetup"
     version = "${version}"
     displayName = "Nekoro World Setup"
+    logoFile = "assets/nekoroworldsetup/icon.png"
+    logoBlur = false
     authors = "Alolan Xardas"
     description = '''
 World rules in config files: start commands and game rules, global datapacks, higher enchantment levels, mob spawn filters, recipe changes, water and lava behaviour, a wrapping world edge, void teleport, bone meal on more plants and world generation tweaks. Apart from a fix for the "Feature order cycle found" crash, everything is off until you turn it on.

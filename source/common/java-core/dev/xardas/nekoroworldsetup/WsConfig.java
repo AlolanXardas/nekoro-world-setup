@@ -524,6 +524,7 @@ public final class WsConfig {
               "remove_existing": false,
               // also block mobs that appear without a normal spawn: bees leaving their hive, babies from breeding,
               // mob conversions, built golems, /summon with extra data. Spawn eggs and plain /summon stay allowed.
+              // Mods add their own NPCs this way too (MineColonies colonists): in "allow" mode list those mods above.
               "block_other_spawns": false
             }
             """;

@@ -7,7 +7,7 @@
   // "allow": only the mobs listed below can spawn, every other mob is blocked
   "mode": "allow",
   // ids ("minecraft:zombie"), whole mods ("minecraft:*") or entity tags ("#minecraft:raiders")
-  "mobs": ["cobblemon:*"],
+  "mobs": ["cobblemon:*", "minecolonies:*", "rctmod:*"],
   // the kinds of spawning that are checked; kinds not listed are always allowed.
   // All kinds: natural, chunk_generation, structure, spawner, trial_spawner, patrol, event, reinforcement,
   // jockey, mob_summoned, conversion, breeding, triggered, bucket, spawn_egg, command, dispenser
@@ -17,5 +17,6 @@
   "remove_existing": false,
   // also block mobs that appear without a normal spawn: bees leaving their hive, babies from breeding,
   // mob conversions, built golems, /summon with extra data. Spawn eggs and plain /summon stay allowed.
+  // Mods add their own NPCs this way too (MineColonies colonists): in "allow" mode list those mods above.
   "block_other_spawns": true
 }

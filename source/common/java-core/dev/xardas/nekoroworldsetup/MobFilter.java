@@ -42,6 +42,7 @@ public final class MobFilter {
             return !(mob instanceof AbstractHorse horse && horse.isTamed());
         }
         // a new mob without a normal spawn: a bee leaving its hive, a baby from breeding, a conversion...
+        // Mods also add their own NPCs this way (MineColonies colonists), so "allow" lists need those mods.
         return !NORMAL_SPAWNS.remove(mob) && cfg.blockOtherSpawns && blocked(cfg, mob.getType());
     }
 
