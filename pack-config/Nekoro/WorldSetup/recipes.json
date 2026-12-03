@@ -46,6 +46,27 @@
     // 2 logs on top of each other make 16 sticks
     "logs_to_sticks": false,
     // 8 logs in a ring make 4 chests
-    "logs_to_chests": false
+    "logs_to_chests": false,
+    // Whole recipes written as in a datapack, each with its "id". A recipe with the id of an existing
+    // one replaces it, so broken recipes of other mods can be fixed here. Example:
+    // { "id": "mymod:bread_from_wheat", "type": "minecraft:crafting_shapeless",
+    //   "ingredients": [{ "item": "minecraft:wheat" }], "result": { "id": "minecraft:bread" } }
+    "recipes": [
+      // Nekoro Pokemon modpack: recipes that other mods ship broken (they fail to load otherwise)
+      // Create Deco: a dyed placard and white dye make a plain placard ("id" instead of "item" in the original)
+      { "id": "createdeco:placard", "type": "minecraft:crafting_shapeless", "category": "misc", "group": "dye_placard",
+        "ingredients": [{ "tag": "createdeco:placards" }, { "item": "minecraft:white_dye" }],
+        "result": { "count": 1, "id": "create:placard" } },
+      // Decorative Storage: taking raw zinc blocks out of their barrel (wrong item ids in the original)
+      { "id": "deco_storage:barrel_with_raw_zinc_undo_recipe", "type": "deco_storage:storage_extractor",
+        "ingredients": [{ "item": "deco_storage:barrel_with_raw_zinc" }],
+        "first_output": { "count": 1, "id": "deco_storage:empty_barrel" },
+        "second_output": { "count": 9, "id": "create:raw_zinc_block" }, "bonus_chance": 0.07 },
+      // Decorative Storage: taking brass ingots off their tray (wrong item id in the original)
+      { "id": "deco_storage:tray_with_brass_ingots_undo_recipe", "type": "deco_storage:storage_extractor",
+        "ingredients": [{ "item": "deco_storage:tray_with_brass_ingots" }],
+        "first_output": { "count": 1, "id": "deco_storage:empty_tray" },
+        "second_output": { "count": 9, "id": "create:brass_ingot" }, "bonus_chance": 0.05 }
+    ]
   }
 }

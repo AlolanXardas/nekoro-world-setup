@@ -322,6 +322,8 @@ public final class WsConfig {
         public final boolean stairsToBlocks;
         public final boolean logsToSticks;
         public final boolean logsToChests;
+        /** Whole recipes as in a datapack, each with its "id". */
+        public final List<JsonObject> extra;
 
         Recipes(JsonObject o) {
             JsonObject r = JsonFile.obj(o, "remove");
@@ -333,6 +335,7 @@ public final class WsConfig {
             stairsToBlocks = JsonFile.bool(a, "stairs_to_blocks", true);
             logsToSticks = JsonFile.bool(a, "logs_to_sticks", true);
             logsToChests = JsonFile.bool(a, "logs_to_chests", true);
+            extra = List.copyOf(JsonFile.objects(a, "recipes"));
         }
     }
 
@@ -583,7 +586,12 @@ public final class WsConfig {
                 // 2 logs on top of each other make 16 sticks
                 "logs_to_sticks": true,
                 // 8 logs in a ring make 4 chests
-                "logs_to_chests": true
+                "logs_to_chests": true,
+                // Whole recipes written as in a datapack, each with its "id". A recipe with the id of an existing
+                // one replaces it, so broken recipes of other mods can be fixed here. Example:
+                // { "id": "mymod:bread_from_wheat", "type": "minecraft:crafting_shapeless",
+                //   "ingredients": [{ "item": "minecraft:wheat" }], "result": { "id": "minecraft:bread" } }
+                "recipes": []
               }
             }
             """;

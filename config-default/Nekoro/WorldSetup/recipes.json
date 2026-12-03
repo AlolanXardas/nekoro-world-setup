@@ -15,6 +15,11 @@
     // 2 logs on top of each other make 16 sticks
     "logs_to_sticks": false,
     // 8 logs in a ring make 4 chests
-    "logs_to_chests": false
+    "logs_to_chests": false,
+    // Whole recipes written as in a datapack, each with its "id". A recipe with the id of an existing
+    // one replaces it, so broken recipes of other mods can be fixed here. Example:
+    // { "id": "mymod:bread_from_wheat", "type": "minecraft:crafting_shapeless",
+    //   "ingredients": [{ "item": "minecraft:wheat" }], "result": { "id": "minecraft:bread" } }
+    "recipes": []
   }
 }

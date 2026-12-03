@@ -58,6 +58,15 @@ final class JsonFile {
         return o.has(key) ? o.get(key).getAsString() : fallback;
     }
 
+    /** The objects of a list (anything else in it is skipped). */
+    static List<JsonObject> objects(JsonObject o, String key) {
+        List<JsonObject> out = new ArrayList<>();
+        if (o.has(key) && o.get(key).isJsonArray()) {
+            for (JsonElement e : o.getAsJsonArray(key)) if (e.isJsonObject()) out.add(e.getAsJsonObject());
+        }
+        return out;
+    }
+
     /** A single string or a list of strings. */
     static List<String> strings(JsonObject o, String key) {
         List<String> out = new ArrayList<>();

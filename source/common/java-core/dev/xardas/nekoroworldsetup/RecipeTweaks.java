@@ -38,7 +38,7 @@ public final class RecipeTweaks {
         RecipeManager manager = server.getRecipeManager();
         HolderLookup.Provider registries = server.registryAccess();
         WsConfig.Recipes cfg = WsConfig.get().recipes;
-        boolean adding = cfg.slabsToBlocks || cfg.stairsToBlocks || cfg.logsToSticks || cfg.logsToChests;
+        boolean adding = cfg.slabsToBlocks || cfg.stairsToBlocks || cfg.logsToSticks || cfg.logsToChests || !cfg.extra.isEmpty();
         if (!cfg.remove && !adding) return;
 
         List<RecipeHolder<?>> recipes = new ArrayList<>();
@@ -57,9 +57,32 @@ public final class RecipeTweaks {
             added.add(shaped("logs_to_chests", Map.of('#', Ingredient.of(ItemTags.LOGS)),
                     new ItemStack(Items.CHEST, 4), "###", "# #", "###"));
         }
+        addExtra(cfg, recipes, registries, added);
         recipes.addAll(added);
         manager.replaceRecipes(recipes);
         NekoroWorldSetup.LOGGER.info("Recipes: removed {}, added {}", removed, added.size());
+    }
+
+    /** The whole recipes of "recipes" in recipes.json; one with the id of an existing recipe replaces it. */
+    private static void addExtra(WsConfig.Recipes cfg, List<RecipeHolder<?>> recipes, HolderLookup.Provider registries,
+                                 List<RecipeHolder<?>> added) {
+        var ops = registries.createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+        for (com.google.gson.JsonObject json : cfg.extra) {
+            ResourceLocation id = json.has("id") ? ResourceLocation.tryParse(json.get("id").getAsString()) : null;
+            if (id == null) {
+                NekoroWorldSetup.LOGGER.warn("Recipes: a recipe in recipes.json has no \"id\"");
+                continue;
+            }
+            com.google.gson.JsonObject copy = json.deepCopy();
+            copy.remove("id");
+            var parsed = net.minecraft.world.item.crafting.Recipe.CODEC.parse(ops, copy);
+            if (parsed.error().isPresent()) {
+                NekoroWorldSetup.LOGGER.warn("Recipes: could not read recipe {} from recipes.json: {}", id, parsed.error().get().message());
+                continue;
+            }
+            recipes.removeIf(h -> h.id().equals(id));
+            added.add(new RecipeHolder<>(id, parsed.getOrThrow()));
+        }
     }
 
     private static boolean shouldRemove(WsConfig.Recipes cfg, RecipeHolder<?> holder, HolderLookup.Provider registries) {
