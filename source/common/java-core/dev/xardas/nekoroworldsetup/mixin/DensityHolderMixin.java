@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.xardas.nekoroworldsetup.WsConfig;
+import dev.xardas.nekoroworldsetup.worldgen.Continent;
 
 /**
  * Caves are named density functions in the overworld terrain, mixed in with min(...): a negative value carves air.
@@ -34,6 +35,15 @@ public abstract class DensityHolderMixin {
             ResourceLocation.fromNamespaceAndPath("terralith", "overworld/reference/cave_cheese"));
 
     @Shadow @Final private Holder<DensityFunction> function;
+
+    /** The continent world shape and more_land: the continentalness the biome choice reads is wrapped. */
+    @Inject(method = "mapAll", at = @At("HEAD"), cancellable = true)
+    private void nekoroWorldSetup$continent(DensityFunction.Visitor visitor, CallbackInfoReturnable<DensityFunction> cir) {
+        function.unwrapKey().ifPresent(key -> {
+            DensityFunction shape = Continent.replaceContinents(key.location(), function.value());
+            if (shape != null) cir.setReturnValue(shape.mapAll(visitor));
+        });
+    }
 
     @Inject(method = "mapAll", at = @At("HEAD"), cancellable = true)
     private void nekoroWorldSetup$noCaves(DensityFunction.Visitor visitor, CallbackInfoReturnable<DensityFunction> cir) {

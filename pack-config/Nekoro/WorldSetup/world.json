@@ -65,18 +65,20 @@
     "no_obsidian": false
   },
 
-  // Walking out of a square area takes players to the opposite side, like on a round planet.
-  // This does not change the vanilla world border: make that one bigger than this area, or leave it off.
+  // A square world: walking into its edge takes players to the opposite side, like on a round planet.
   "border_wrap": {
     "enabled": true,
     "dimensions": ["minecraft:overworld"],
+    // the vanilla world border stands at the same edge, so you see where the world ends; touching it
+    // takes you across. Off: no visible border, the teleport happens at the same place.
+    "world_border": true,
     "center_x": 0,
     "center_z": 0,
     // half the width of the area: 4000 means from 4000 blocks before the center to 4000 after it
-    "radius": 3995,
+    "radius": 6000,
     // how far inside the opposite edge players land, so they do not bounce back and forth
     // (far enough that walking over the edge again and again cannot be used to load lots of chunks)
-    "move_inside": 100
+    "move_inside": 50
   },
 
   // Players who fall into the void appear at the top of the same dimension and fall back down.

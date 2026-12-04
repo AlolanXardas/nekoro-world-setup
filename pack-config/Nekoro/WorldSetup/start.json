@@ -32,10 +32,8 @@
   //         "player_join"        every time a player joins (@s is the player)
   "commands": {
     "enabled": true,
-    "list": [
-      { "when": "world_created", "command": "worldborder center 0 0" },
-      { "when": "world_created", "command": "worldborder set 8001" }
-    ]
+    // the vanilla world border is set by border_wrap in world.json
+    "list": []
   },
 
   // Datapacks (zip files or folders) placed in config/Nekoro/WorldSetup/datapacks are loaded in every world,

@@ -52,7 +52,13 @@ public final class MobFilter {
         return cfg.enabled && cfg.blockOtherSpawns && blocked(cfg, type);
     }
 
+    private static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "bosses"));
+
     private static boolean blocked(WsConfig.Mobs cfg, EntityType<?> type) {
+        // the Ender Dragon appears without a normal spawn, so "allow" lists with block_other_spawns kept it out and
+        // broke the End fight (user, 2026-12-04)
+        if (cfg.keepBosses && (type == EntityType.ENDER_DRAGON || type == EntityType.WITHER || type.is(BOSSES))) return false;
         boolean listed = cfg.mobs.matches(BuiltInRegistries.ENTITY_TYPE.getKey(type),
                 tag -> type.is(TagKey.create(Registries.ENTITY_TYPE, tag)));
         return cfg.allowMode != listed;

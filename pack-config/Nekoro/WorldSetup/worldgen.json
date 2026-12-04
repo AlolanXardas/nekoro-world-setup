@@ -29,5 +29,40 @@
   // when biome mods put the same features (often flowers and grass) in opposite orders, vanilla stops
   // world generation with "Feature order cycle found". On (the default), the world generates anyway:
   // only the placing order of those features changes. The features involved are written to the log.
-  "fix_feature_order": true
+  "fix_feature_order": true,
+
+  // Size of the climate zones in the overworld, which decide the biomes: 0.5 = biomes half as big,
+  // 2 = twice as big. 1 = vanilla. Biome mods using TerraBlender also have their own region size in
+  // config/terrablender.toml. Change it only before a world is created.
+  "biome_size": 1.0,
+  // more land and less ocean (up to 1; 0.3 is already much less ocean), or more ocean below 0.
+  // Not used on a continent. Change it only before a world is created.
+  "more_land": 0.0,
+
+  // One big continent with an ocean around it, instead of endless land. Also a world type:
+  // choose "Continent" under World Type when you create a world; the numbers below are used by both.
+  // "enabled": true makes every new overworld a continent; turn it on only before a world is created,
+  // otherwise new chunks of an old world will not match the old ones.
+  "continent": {
+    "enabled": false,
+    // The center is center_x / center_z of border_wrap in world.json. Keep the ocean inside the border
+    // (border_wrap radius), so nothing worth finding lies at the edge of the world.
+    // land everywhere up to this many blocks from the center; the coast starts somewhere after it
+    "land_radius": 4000,
+    // only ocean from this many blocks on
+    "ocean_radius": 5000,
+    // width of the change from land to deep ocean
+    "coast_width": 300,
+    // Colder toward one side of the continent and warmer toward the other, temperate in the middle.
+    // "cold": north, south, west or east. "strength": 0 = the usual mix of climates everywhere,
+    // 1 = clean bands from cold to hot.
+    "climate_gradient": {
+      "enabled": true,
+      "cold": "north",
+      "strength": 0.6
+    },
+    // climate zones this many times smaller on a continent (on top of biome_size), so the continent
+    // holds every biome. 1 = the same as other worlds.
+    "climate_scale": 2.0
+  }
 }

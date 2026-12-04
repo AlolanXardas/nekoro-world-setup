@@ -13,6 +13,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
@@ -65,6 +66,7 @@ public final class NekoroWorldSetupNeoForge {
             }
         });
         bus.addListener((ServerAboutToStartEvent event) -> RecipeTweaks.apply(event.getServer()));
+        bus.addListener((RegisterCommandsEvent event) -> WsCommands.register(event.getDispatcher()));
         bus.addListener((ServerStartedEvent event) -> StartSetup.onServerStarted(event.getServer()));
         bus.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) StartSetup.onPlayerJoin(player);

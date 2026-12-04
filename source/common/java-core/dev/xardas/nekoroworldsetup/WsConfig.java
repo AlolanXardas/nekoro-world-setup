@@ -27,13 +27,15 @@ public final class WsConfig {
     public final Mobs mobs;
     public final Worldgen worldgen;
     public final Recipes recipes;
+    public final Snow snow;
 
-    private WsConfig(Start start, World world, Mobs mobs, Worldgen worldgen, Recipes recipes) {
+    private WsConfig(Start start, World world, Mobs mobs, Worldgen worldgen, Recipes recipes, Snow snow) {
         this.start = start;
         this.world = world;
         this.mobs = mobs;
         this.worldgen = worldgen;
         this.recipes = recipes;
+        this.snow = snow;
     }
 
     public static WsConfig get() {
@@ -52,7 +54,8 @@ public final class WsConfig {
                 new World(JsonFile.read(dir.resolve("world.json"), DEFAULT_WORLD)),
                 new Mobs(JsonFile.read(dir.resolve("mobs.json"), DEFAULT_MOBS)),
                 new Worldgen(JsonFile.read(dir.resolve("worldgen.json"), DEFAULT_WORLDGEN)),
-                new Recipes(JsonFile.read(dir.resolve("recipes.json"), DEFAULT_RECIPES)));
+                new Recipes(JsonFile.read(dir.resolve("recipes.json"), DEFAULT_RECIPES)),
+                new Snow(JsonFile.read(dir.resolve("snow.json"), DEFAULT_SNOW)));
     }
 
     // ---- start.json
@@ -126,6 +129,7 @@ public final class WsConfig {
         public final boolean noObsidian;
 
         public final boolean borderWrap;
+        public final boolean worldBorder;
         public final List<String> borderDimensions;
         public final double centerX;
         public final double centerZ;
@@ -218,10 +222,11 @@ public final class WsConfig {
             JsonObject b = JsonFile.obj(o, "border_wrap");
             borderWrap = JsonFile.bool(b, "enabled", true);
             borderDimensions = JsonFile.strings(b, "dimensions");
+            worldBorder = JsonFile.bool(b, "world_border", true);
             centerX = JsonFile.number(b, "center_x", 0);
             centerZ = JsonFile.number(b, "center_z", 0);
             radius = Math.max(16, JsonFile.number(b, "radius", 4000));
-            moveInside = Math.max(1, Math.min(radius, JsonFile.number(b, "move_inside", 100)));
+            moveInside = Math.max(2, Math.min(radius, JsonFile.number(b, "move_inside", 50)));
 
             JsonObject v = JsonFile.obj(o, "void_teleport");
             voidTeleport = JsonFile.bool(v, "enabled", true);
@@ -262,6 +267,7 @@ public final class WsConfig {
         public final Set<MobSpawnType> spawnTypes = EnumSet.noneOf(MobSpawnType.class);
         public final boolean removeExisting;
         public final boolean blockOtherSpawns;
+        public final boolean keepBosses;
 
         Mobs(JsonObject o) {
             enabled = JsonFile.bool(o, "enabled", false);
@@ -276,6 +282,7 @@ public final class WsConfig {
             }
             removeExisting = JsonFile.bool(o, "remove_existing", false);
             blockOtherSpawns = JsonFile.bool(o, "block_other_spawns", false);
+            keepBosses = JsonFile.bool(o, "keep_bosses", true);
         }
     }
 
@@ -294,6 +301,16 @@ public final class WsConfig {
         public final boolean removeGeodes;
         public final boolean removeCheeseCaves;
         public final boolean fixFeatureOrder;
+        public final boolean continent;
+        public final double continentLand;
+        public final double continentOcean;
+        public final double continentCoast;
+        public final boolean climateGradient;
+        public final String gradientCold;
+        public final double gradientStrength;
+        public final double climateScale;
+        public final double biomeSize;
+        public final double moreLand;
 
         Worldgen(JsonObject o) {
             JsonObject bedrock = JsonFile.obj(o, "flat_bedrock");
@@ -309,6 +326,19 @@ public final class WsConfig {
             removeGeodes = JsonFile.bool(o, "remove_geodes", false);
             removeCheeseCaves = JsonFile.bool(o, "remove_big_caves", false);
             fixFeatureOrder = JsonFile.bool(o, "fix_feature_order", true);
+            JsonObject c = JsonFile.obj(o, "continent");
+            continent = JsonFile.bool(c, "enabled", false);
+            continentLand = Math.max(256, JsonFile.number(c, "land_radius", 2500));
+            continentCoast = Math.max(16, JsonFile.number(c, "coast_width", 300));
+            continentOcean = Math.max(continentLand + continentCoast, JsonFile.number(c, "ocean_radius", 3300));
+            JsonObject g = JsonFile.obj(c, "climate_gradient");
+            climateGradient = JsonFile.bool(g, "enabled", true);
+            String cold = JsonFile.string(g, "cold", "north").toLowerCase(java.util.Locale.ROOT);
+            gradientCold = java.util.List.of("north", "south", "west", "east").contains(cold) ? cold : "north";
+            gradientStrength = Math.max(0, Math.min(1, JsonFile.number(g, "strength", 0.6)));
+            climateScale = Math.max(0.25, Math.min(8, JsonFile.number(c, "climate_scale", 2.0)));
+            biomeSize = Math.max(0.125, Math.min(8, JsonFile.number(o, "biome_size", 1.0)));
+            moreLand = Math.max(-1, Math.min(1, JsonFile.number(o, "more_land", 0.0)));
         }
     }
 
@@ -339,6 +369,61 @@ public final class WsConfig {
         }
     }
 
+    // ---- snow.json
+
+    public static final class Snow {
+        public final boolean underTreesWorldgen;
+        public final boolean underTreesSnowfall;
+        public final boolean coverPlantsWorldgen;
+        public final boolean coverPlantsSnowfall;
+        public final boolean onLeaves;
+        public final boolean deepSnow;
+        public final int deepMin;
+        public final int deepMax;
+        public final boolean accumulation;
+        public final int snowfallLayers;
+        public final int stormLayers;
+        public final boolean smooth;
+        public final boolean meltInWarmBiomes;
+        public final int meltChance;
+        public final double fallPerLayer;
+        public final boolean sneakSnowball;
+        public final boolean permafrost;
+        public final IdList permafrostBiomes;
+        public final float permafrostTemperature;
+        public final boolean permafrostPrecipitation;
+
+        Snow(JsonObject o) {
+            JsonObject t = JsonFile.obj(o, "under_trees");
+            underTreesWorldgen = JsonFile.bool(t, "world_generation", true);
+            underTreesSnowfall = JsonFile.bool(t, "snowfall", true);
+            JsonObject cp = JsonFile.obj(o, "cover_plants");
+            coverPlantsWorldgen = JsonFile.bool(cp, "world_generation", true);
+            coverPlantsSnowfall = JsonFile.bool(cp, "snowfall", true);
+            onLeaves = JsonFile.bool(o, "on_leaves", true);
+            JsonObject d = JsonFile.obj(o, "deep_snow");
+            deepSnow = JsonFile.bool(d, "enabled", false);
+            deepMin = Math.max(1, Math.min(7, JsonFile.integer(d, "min_layers", 2)));
+            deepMax = Math.max(deepMin, Math.min(7, JsonFile.integer(d, "max_layers", 5)));
+            JsonObject a = JsonFile.obj(o, "accumulation");
+            accumulation = JsonFile.bool(a, "enabled", true);
+            snowfallLayers = Math.max(1, Math.min(8, JsonFile.integer(a, "snowfall_layers", 1)));
+            stormLayers = Math.max(1, Math.min(8, JsonFile.integer(a, "storm_layers", 6)));
+            smooth = JsonFile.bool(a, "smooth", true);
+            JsonObject m = JsonFile.obj(o, "melting");
+            meltInWarmBiomes = JsonFile.bool(m, "warm_biomes", false);
+            meltChance = Math.max(1, JsonFile.integer(m, "chance", 4));
+            fallPerLayer = Math.max(0, Math.min(1, JsonFile.number(o, "fall_damage_per_layer", 0.1)));
+            sneakSnowball = JsonFile.bool(o, "sneak_snowball", true);
+            JsonObject p = JsonFile.obj(o, "permafrost");
+            permafrost = JsonFile.bool(p, "enabled", false);
+            List<String> biomes = JsonFile.strings(p, "biomes");
+            permafrostBiomes = IdList.of(p.has("biomes") ? biomes : List.of("#minecraft:is_overworld"));
+            permafrostTemperature = (float) Math.min(0.1, JsonFile.number(p, "temperature", -0.5));
+            permafrostPrecipitation = JsonFile.bool(p, "precipitation_everywhere", true);
+        }
+    }
+
     // ---- default files
 
     private static final String DEFAULT_START = """
@@ -365,7 +450,7 @@ public final class WsConfig {
               "commands": {
                 "enabled": false,
                 "list": [
-                  { "when": "world_created", "command": "worldborder set 8001" },
+                  { "when": "world_created", "command": "gamerule doInsomnia false" },
                   { "when": "player_first_join", "command": "give @s minecraft:bread 8" }
                 ]
               },
@@ -444,18 +529,20 @@ public final class WsConfig {
                 "no_obsidian": false
               },
 
-              // Walking out of a square area takes players to the opposite side, like on a round planet.
-              // This does not change the vanilla world border: make that one bigger than this area, or leave it off.
+              // A square world: walking into its edge takes players to the opposite side, like on a round planet.
               "border_wrap": {
                 "enabled": true,
                 "dimensions": ["minecraft:overworld"],
+                // the vanilla world border stands at the same edge, so you see where the world ends; touching it
+                // takes you across. Off: no visible border, the teleport happens at the same place.
+                "world_border": true,
                 "center_x": 0,
                 "center_z": 0,
                 // half the width of the area: 4000 means from 4000 blocks before the center to 4000 after it
                 "radius": 4000,
                 // how far inside the opposite edge players land, so they do not bounce back and forth
                 // (far enough that walking over the edge again and again cannot be used to load lots of chunks)
-                "move_inside": 100
+                "move_inside": 50
               },
 
               // Players who fall into the void appear at the top of the same dimension and fall back down.
@@ -528,7 +615,10 @@ public final class WsConfig {
               // also block mobs that appear without a normal spawn: bees leaving their hive, babies from breeding,
               // mob conversions, built golems, /summon with extra data. Spawn eggs and plain /summon stay allowed.
               // Mods add their own NPCs this way too (MineColonies colonists): in "allow" mode list those mods above.
-              "block_other_spawns": false
+              "block_other_spawns": false,
+              // bosses are never blocked or removed, whatever the list says: the Ender Dragon (its fight in the End
+              // breaks without it), the Wither and every mob in the #c:bosses tag
+              "keep_bosses": true
             }
             """;
 
@@ -564,7 +654,42 @@ public final class WsConfig {
               // when biome mods put the same features (often flowers and grass) in opposite orders, vanilla stops
               // world generation with "Feature order cycle found". On (the default), the world generates anyway:
               // only the placing order of those features changes. The features involved are written to the log.
-              "fix_feature_order": true
+              "fix_feature_order": true,
+
+              // Size of the climate zones in the overworld, which decide the biomes: 0.5 = biomes half as big,
+              // 2 = twice as big. 1 = vanilla. Biome mods using TerraBlender also have their own region size in
+              // config/terrablender.toml. Change it only before a world is created.
+              "biome_size": 1.0,
+              // more land and less ocean (up to 1; 0.3 is already much less ocean), or more ocean below 0.
+              // Not used on a continent. Change it only before a world is created.
+              "more_land": 0.0,
+
+              // One big continent with an ocean around it, instead of endless land. Also a world type:
+              // choose "Continent" under World Type when you create a world; the numbers below are used by both.
+              // "enabled": true makes every new overworld a continent; turn it on only before a world is created,
+              // otherwise new chunks of an old world will not match the old ones.
+              "continent": {
+                "enabled": false,
+                // The center is center_x / center_z of border_wrap in world.json. Keep the ocean inside the border
+                // (border_wrap radius), so nothing worth finding lies at the edge of the world.
+                // land everywhere up to this many blocks from the center; the coast starts somewhere after it
+                "land_radius": 2500,
+                // only ocean from this many blocks on
+                "ocean_radius": 3300,
+                // width of the change from land to deep ocean
+                "coast_width": 300,
+                // Colder toward one side of the continent and warmer toward the other, temperate in the middle.
+                // "cold": north, south, west or east. "strength": 0 = the usual mix of climates everywhere,
+                // 1 = clean bands from cold to hot.
+                "climate_gradient": {
+                  "enabled": true,
+                  "cold": "north",
+                  "strength": 0.6
+                },
+                // climate zones this many times smaller on a continent (on top of biome_size), so the continent
+                // holds every biome. 1 = the same as other worlds.
+                "climate_scale": 2.0
+              }
             }
             """;
 
@@ -592,6 +717,73 @@ public final class WsConfig {
                 // { "id": "mymod:bread_from_wheat", "type": "minecraft:crafting_shapeless",
                 //   "ingredients": [{ "item": "minecraft:wheat" }], "result": { "id": "minecraft:bread" } }
                 "recipes": []
+              }
+            }
+            """;
+
+    private static final String DEFAULT_SNOW = """
+            // Nekoro World Setup: snow. /reload applies changes, except permafrost (needs a server restart).
+            {
+              // Snow on the ground under trees, not only on the leaves.
+              "under_trees": {
+                // when the world generates
+                "world_generation": true,
+                // while it snows
+                "snowfall": true
+              },
+              // Snow covers grass, ferns and other small plants, so the ground has no gaps without snow.
+              // The plant is gone under the snow.
+              "cover_plants": {
+                // when the world generates; also flowers
+                "world_generation": true,
+                // while it snows; only grass, ferns and plants like them, never flowers or crops
+                "snowfall": true
+              },
+              // Snow stays on the leaves of every tree; Dynamic Trees leaves no longer grow into it and remove it.
+              "on_leaves": true,
+
+              // Deeper snow in snowy biomes when the world generates, between these numbers of layers (1-7).
+              // The depth changes slowly over the ground, so it looks like smooth drifts.
+              "deep_snow": {
+                "enabled": false,
+                "min_layers": 2,
+                "max_layers": 5
+              },
+
+              // Snow piles up while it snows. Vanilla stops at one layer (game rule snowAccumulationHeight).
+              "accumulation": {
+                "enabled": true,
+                // most layers during normal snowfall
+                "snowfall_layers": 1,
+                // most layers during a snowstorm (snow with thunder); drifts vary from place to place up to this
+                "storm_layers": 6,
+                // a layer never grows higher than its lowest neighbor + 1, so snow stays even
+                "smooth": true
+              },
+
+              "melting": {
+                // snow layers and ice in biomes too warm for snow melt in daylight under the open sky
+                "warm_biomes": false,
+                // 1 in this many random ticks melts one layer
+                "chance": 4
+              },
+
+              // each snow layer you land in takes this share off the fall damage (0.1 = 10%; 8 layers = 80%). 0 = vanilla
+              "fall_damage_per_layer": 0.1,
+
+              // sneak and right-click a snow layer with empty hands to take one layer as a snowball
+              "sneak_snowball": true,
+
+              // Permafrost: these biomes become cold, so it snows there, snow covers the ground and water freezes.
+              // Applies to new chunks when the world generates; snowfall covers old chunks over time.
+              "permafrost": {
+                "enabled": false,
+                // biome ids, "mod:*" or "#tags"
+                "biomes": ["#minecraft:is_overworld"],
+                // vanilla snows below 0.15; snowy plains are 0.0
+                "temperature": -0.5,
+                // snow also falls in biomes without rain, like deserts and savannas
+                "precipitation_everywhere": true
               }
             }
             """;

@@ -3,6 +3,7 @@ package dev.xardas.nekoroworldsetup.fabric;
 import java.util.List;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
@@ -15,7 +16,10 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
@@ -27,9 +31,11 @@ import dev.xardas.nekoroworldsetup.MobFilter;
 import dev.xardas.nekoroworldsetup.NekoroWorldSetup;
 import dev.xardas.nekoroworldsetup.RealTime;
 import dev.xardas.nekoroworldsetup.RecipeTweaks;
+import dev.xardas.nekoroworldsetup.Snow;
 import dev.xardas.nekoroworldsetup.StartSetup;
 import dev.xardas.nekoroworldsetup.WaterFill;
 import dev.xardas.nekoroworldsetup.WorldEdges;
+import dev.xardas.nekoroworldsetup.WsCommands;
 import dev.xardas.nekoroworldsetup.WsConfig;
 import dev.xardas.nekoroworldsetup.worldgen.BiomeCleanup;
 
@@ -49,6 +55,7 @@ public final class NekoroWorldSetupFabric implements ModInitializer {
             if (success) RecipeTweaks.apply(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(StartSetup::onServerStarted);
+        CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> WsCommands.register(dispatcher));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> StartSetup.onPlayerJoin(handler.getPlayer()));
 
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> WaterFill.onBreak(level, pos, state));
@@ -67,6 +74,16 @@ public final class NekoroWorldSetupFabric implements ModInitializer {
         });
 
         BiomeModifications.create(ResourceLocation.fromNamespaceAndPath(NekoroWorldSetup.MOD_ID, "config"))
+                // snow.json "permafrost": a cold climate, synced to clients with the biome registry
+                .add(ModificationPhase.POST_PROCESSING, BiomeSelectors.all(), (selection, context) -> {
+                    if (!Snow.permafrost(tag -> selection.hasTag(TagKey.create(Registries.BIOME, tag)),
+                            selection.getBiomeKey().location())) return;
+                    WsConfig.Snow cfg = WsConfig.get().snow;
+                    var weather = context.getWeather();
+                    weather.setTemperature(cfg.permafrostTemperature);
+                    weather.setTemperatureModifier(Biome.TemperatureModifier.NONE);
+                    if (cfg.permafrostPrecipitation) weather.setPrecipitation(true);
+                })
                 .add(ModificationPhase.REMOVALS, BiomeSelectors.all(), (selection, context) -> {
                     WsConfig.Worldgen cfg = WsConfig.get().worldgen;
                     BiomeGenerationSettings settings = selection.getBiome().getGenerationSettings();

@@ -18,6 +18,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public final class WorldEdges {
     private static final int CHECK_EVERY = 5;
     private static final int SEARCH = 48;
+    /** Players are taken across when they come this close to the edge (the vanilla border stops them at 0.3). */
+    private static final double EDGE = 1.0;
     /** Players teleported out of the void whose next landing does no damage. */
     private static final Set<UUID> SAFE_LANDING = new HashSet<>();
 
@@ -60,15 +62,53 @@ public final class WorldEdges {
         if (cfg.noFallDamage) SAFE_LANDING.add(player.getUUID());
     }
 
+    /** The wrapping border of this world: radius, center x, center z (the command's values, else world.json). */
+    public static double[] border(net.minecraft.server.MinecraftServer server) {
+        WsConfig.World cfg = WsConfig.get().world;
+        SetupData data = SetupData.get(server);
+        if (Double.isNaN(data.borderRadius)) return new double[] {cfg.radius, cfg.centerX, cfg.centerZ};
+        return new double[] {data.borderRadius, data.borderCenterX, data.borderCenterZ};
+    }
+
+    /** Sets this world's border (NaN radius = back to world.json). */
+    public static void setBorder(net.minecraft.server.MinecraftServer server, double radius, double centerX, double centerZ) {
+        SetupData data = SetupData.get(server);
+        data.borderRadius = radius;
+        data.borderCenterX = centerX;
+        data.borderCenterZ = centerZ;
+        data.setDirty();
+        applyWorldBorder(server);
+    }
+
+    /**
+     * Puts the vanilla world border on the wrapping edge (border_wrap.world_border), so players see where the world
+     * ends and are taken across when they touch it. Runs when the server starts and when the command changes it.
+     */
+    public static void applyWorldBorder(net.minecraft.server.MinecraftServer server) {
+        WsConfig.World cfg = WsConfig.get().world;
+        if (!cfg.borderWrap || !cfg.worldBorder) return;
+        double[] b = border(server);
+        for (ServerLevel level : server.getAllLevels()) {
+            if (!inDimension(cfg.borderDimensions, level, false)) continue;
+            level.getWorldBorder().setCenter(b[1], b[2]);
+            level.getWorldBorder().setSize(b[0] * 2);
+        }
+    }
+
     private static void wrap(ServerPlayer player, ServerLevel level, WsConfig.World cfg) {
+        double[] border = border(level.getServer());
+        double radius = border[0];
+        double centerX = border[1];
+        double centerZ = border[2];
+        double inside = Math.min(cfg.moveInside, radius);
         double x = player.getX();
         double z = player.getZ();
         double newX = x;
         double newZ = z;
-        if (x > cfg.centerX + cfg.radius) newX = cfg.centerX - cfg.radius + cfg.moveInside;
-        else if (x < cfg.centerX - cfg.radius) newX = cfg.centerX + cfg.radius - cfg.moveInside;
-        if (z > cfg.centerZ + cfg.radius) newZ = cfg.centerZ - cfg.radius + cfg.moveInside;
-        else if (z < cfg.centerZ - cfg.radius) newZ = cfg.centerZ + cfg.radius - cfg.moveInside;
+        if (x > centerX + radius - EDGE) newX = centerX - radius + inside;
+        else if (x < centerX - radius + EDGE) newX = centerX + radius - inside;
+        if (z > centerZ + radius - EDGE) newZ = centerZ - radius + inside;
+        else if (z < centerZ - radius + EDGE) newZ = centerZ + radius - inside;
         if (newX == x && newZ == z) return;
 
         int blockX = Mth.floor(newX);

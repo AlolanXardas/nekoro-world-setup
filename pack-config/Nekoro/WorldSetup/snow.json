@@ -1,0 +1,26 @@
+// Nekoro World Setup: snow. /reload applies changes, except permafrost (needs a server restart).
+// Pack 37: replaces Snow Under Trees, Simple Snowy Fix and Better Snowy Biomes.
+{
+  "under_trees": { "world_generation": true, "snowfall": true },
+  // Snow covers grass, ferns and other small plants, so the ground has no gaps without snow.
+  // The plant is gone under the snow.
+  "cover_plants": {
+    // when the world generates; also flowers
+    "world_generation": true,
+    // while it snows; only grass, ferns and plants like them, never flowers or crops
+    "snowfall": true
+  },
+  // Snow stays on the leaves of every tree; Dynamic Trees leaves no longer grow into it and remove it.
+  "on_leaves": true,
+  "deep_snow": { "enabled": true, "min_layers": 3, "max_layers": 6 },
+  "accumulation": { "enabled": true, "snowfall_layers": 1, "storm_layers": 6, "smooth": true },
+  "melting": { "warm_biomes": false, "chance": 4 },
+  "fall_damage_per_layer": 0.1,
+  "sneak_snowball": true,
+  "permafrost": {
+    "enabled": false,
+    "biomes": ["#minecraft:is_overworld"],
+    "temperature": -0.5,
+    "precipitation_everywhere": true
+  }
+}

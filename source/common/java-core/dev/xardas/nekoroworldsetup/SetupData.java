@@ -12,9 +12,15 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** Saved with the world: whether the first start already ran, and which players have joined before. */
+/**
+ * Saved with the world: whether the first start already ran, which players have joined before, and the wrapping
+ * border set by /nekoroborder (NaN = use world.json).
+ */
 final class SetupData extends SavedData {
     boolean worldSetupDone;
+    double borderRadius = Double.NaN;
+    double borderCenterX = Double.NaN;
+    double borderCenterZ = Double.NaN;
     final Set<UUID> joined = new HashSet<>();
 
     static SetupData get(MinecraftServer server) {
@@ -26,6 +32,11 @@ final class SetupData extends SavedData {
         SetupData data = new SetupData();
         data.worldSetupDone = tag.getBoolean("world_setup_done");
         for (Tag t : tag.getList("joined", Tag.TAG_INT_ARRAY)) data.joined.add(NbtUtils.loadUUID(t));
+        if (tag.contains("border_radius")) {
+            data.borderRadius = tag.getDouble("border_radius");
+            data.borderCenterX = tag.getDouble("border_center_x");
+            data.borderCenterZ = tag.getDouble("border_center_z");
+        }
         return data;
     }
 
@@ -35,6 +46,11 @@ final class SetupData extends SavedData {
         ListTag list = new ListTag();
         for (UUID id : joined) list.add(NbtUtils.createUUID(id));
         tag.put("joined", list);
+        if (!Double.isNaN(borderRadius)) {
+            tag.putDouble("border_radius", borderRadius);
+            tag.putDouble("border_center_x", borderCenterX);
+            tag.putDouble("border_center_z", borderCenterZ);
+        }
         return tag;
     }
 }

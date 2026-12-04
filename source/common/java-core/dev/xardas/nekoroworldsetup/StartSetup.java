@@ -34,6 +34,8 @@ public final class StartSetup {
             data.worldSetupDone = true;
             data.setDirty();
         }
+        // after the start commands, so the wrapping edge wins over a "worldborder" command there
+        WorldEdges.applyWorldBorder(server);
     }
 
     public static void onPlayerJoin(ServerPlayer player) {
