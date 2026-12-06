@@ -23,6 +23,6 @@ public abstract class DynamicLeavesSnowMixin {
     @Inject(method = "isLocationSuitableForNewLeaves", at = @At("HEAD"), cancellable = true, require = 0)
     private void nekoroworldsetup$keepSnow(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) LevelAccessor level,
                                            @Local(argsOnly = true) BlockPos pos) {
-        if (Snow.keepsSnowFromLeaves() && level.getBlockState(pos).is(Blocks.SNOW)) cir.setReturnValue(false);
+        if (Snow.keepsSnowFromLeaves() && level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.SnowLayerBlock) cir.setReturnValue(false);
     }
 }

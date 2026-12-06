@@ -3,24 +3,39 @@
 {
   "under_trees": { "world_generation": true, "snowfall": true },
   // Snow covers grass, ferns and other small plants, so the ground has no gaps without snow.
-  // The plant is gone under the snow.
   "cover_plants": {
     // when the world generates; also flowers
     "world_generation": true,
-    // while it snows; only grass, ferns and plants like them, never flowers or crops
-    "snowfall": true
+    // while it snows; grass, ferns and plants like them, flowers too with "keep"; never crops
+    "snowfall": true,
+    // other flat blocks on the ground that snow covers when the world generates
+    "also": ["biomesoplenty:huge_clover_petal", "minecraft:moss_carpet"],
+    // the plant stays inside the snow and is back when the snow melts or is dug away
+    "keep": true
   },
+  // dirt in the walls of hills and cliffs in snowy biomes and under uncovered plants turns white like snow
+  "snowy_walls": { "enabled": true, "blocks": ["#minecraft:dirt"] },
   // Snow stays on the leaves of every tree; Dynamic Trees leaves no longer grow into it and remove it.
   "on_leaves": true,
-  "deep_snow": { "enabled": true, "min_layers": 3, "max_layers": 6 },
-  "accumulation": { "enabled": true, "snowfall_layers": 1, "storm_layers": 6, "smooth": true },
+  // only drawn: leaves in snowy biomes are white; snow caps on stairs, slabs, fences and walls
+  "snowy_leaves": true,
+  "snow_caps": true,
+  // dirt paths in snowy biomes become dirt under snow
+  "snow_on_paths": true,
+  // the ground under Dynamic Trees surface roots turns into snow blocks (snow cannot lie on the roots)
+  "under_roots": true,
+  "deep_snow": { "enabled": true, "min_layers": 2, "max_layers": 3 },
+  "accumulation": { "enabled": true, "snowfall_layers": 1, "storm_layers": 3, "smooth": true },
   "melting": { "warm_biomes": false, "chance": 4 },
   "fall_damage_per_layer": 0.1,
   "sneak_snowball": true,
+  // "enabled": every world; one world: the Permafrost switch in Create World or the game rule nekoroPermafrost
   "permafrost": {
     "enabled": false,
     "biomes": ["#minecraft:is_overworld"],
     "temperature": -0.5,
-    "precipitation_everywhere": true
+    "precipitation_everywhere": true,
+    // water freezes down to the bottom, also water poured later under the open sky
+    "freeze_all_water": true
   }
 }

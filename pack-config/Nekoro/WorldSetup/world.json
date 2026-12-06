@@ -55,6 +55,31 @@
     "flood_holes": true
   },
 
+  // Breaking a log of a tree with an axe breaks the whole tree. Sneak to break only one log.
+  // Only trees fall: the logs must touch leaves that grew there, which players cannot place, and no log may
+  // touch a building block, so log houses and tree houses stay. Big trees with branches and thick trunks
+  // fall too; the logs below the cut one stay. Dynamic Trees trees are left to that mod.
+  // Works well with fast_leaf_decay of Nekoro Optimization, which makes the leaves fall within a second.
+  "tree_felling": {
+    "enabled": false,
+    "need_axe": true,
+    // how many leaves that grew with the tree the logs must touch
+    "min_leaves": 8,
+    // how far the tree may reach to the sides of the cut log, and how many logs it may have;
+    // a bigger one is not felled at all, as it is more likely a building than a tree
+    "max_radius": 16,
+    "max_logs": 1024,
+    // blocks that count as leaves: ids, whole mods ("minecraft:*") or tags
+    "leaves": ["#minecraft:leaves", "#minecraft:wart_blocks"],
+    // logs that touch one of these belong to a building, so nothing falls
+    "building_blocks": ["#minecraft:planks", "#minecraft:stairs", "#minecraft:slabs", "#minecraft:doors",
+                        "#minecraft:beds", "#minecraft:impermeable", "#c:glass_panes"],
+    // stop before the axe breaks
+    "keep_tool": true,
+    // the wood drops where the cut log was, not up in the leaves
+    "drops_at_cut": true
+  },
+
   // Blocks that lava and water make when they meet. true = that block is not made, the fluids stay as they are.
   "fluid_blocks": {
     "enabled": true,

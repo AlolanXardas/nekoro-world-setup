@@ -1,3 +1,9 @@
 {
-  "generator.nekoroworldsetup.continent": "Continent"
+  "block.nekoroworldsetup.snowy_dirt": "Snowy Dirt",
+  "block.nekoroworldsetup.snowy_plant": "Snow",
+  "generator.nekoroworldsetup.continent": "Continent",
+  "nekoroworldsetup.create_world.permafrost": "Permafrost",
+  "nekoroworldsetup.create_world.permafrost.info": "Every biome is cold: snow instead of rain, and water freezes.",
+  "gamerule.nekoroPermafrost": "Permafrost",
+  "gamerule.nekoroPermafrost.description": "Every biome is cold. A change takes effect after the world restarts."
 }

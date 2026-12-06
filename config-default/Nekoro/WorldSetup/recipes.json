@@ -9,13 +9,13 @@
   },
   "add": {
     // 2 slabs on top of each other make 1 block, for every slab that has a 3 blocks -> 6 slabs recipe
-    "slabs_to_blocks": false,
+    "slabs_to_blocks": true,
     // 4 stairs in a square make 3 blocks, for every stairs that has a 6 blocks -> 4 stairs recipe
-    "stairs_to_blocks": false,
+    "stairs_to_blocks": true,
     // 2 logs on top of each other make 16 sticks
-    "logs_to_sticks": false,
+    "logs_to_sticks": true,
     // 8 logs in a ring make 4 chests
-    "logs_to_chests": false,
+    "logs_to_chests": true,
     // Whole recipes written as in a datapack, each with its "id". A recipe with the id of an existing
     // one replaces it, so broken recipes of other mods can be fixed here. Example:
     // { "id": "mymod:bread_from_wheat", "type": "minecraft:crafting_shapeless",

@@ -16,6 +16,8 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -33,10 +35,13 @@ import dev.xardas.nekoroworldsetup.RealTime;
 import dev.xardas.nekoroworldsetup.RecipeTweaks;
 import dev.xardas.nekoroworldsetup.Snow;
 import dev.xardas.nekoroworldsetup.StartSetup;
+import dev.xardas.nekoroworldsetup.TreeFelling;
 import dev.xardas.nekoroworldsetup.WaterFill;
 import dev.xardas.nekoroworldsetup.WorldEdges;
 import dev.xardas.nekoroworldsetup.WsCommands;
+import dev.xardas.nekoroworldsetup.Permafrost;
 import dev.xardas.nekoroworldsetup.WsConfig;
+import dev.xardas.nekoroworldsetup.block.WsBlocks;
 import dev.xardas.nekoroworldsetup.worldgen.BiomeCleanup;
 
 /**
@@ -47,6 +52,9 @@ public final class NekoroWorldSetupFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         WsConfig.load();
+        Permafrost.registerGameRule();
+        WsBlocks.registerBlocks((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
+        WsBlocks.registerBlockEntities((id, type) -> Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type));
         // config files are read again whenever datapacks (re)load, before recipes are built
         ServerLifecycleEvents.START_DATA_PACK_RELOAD.register((server, resources) -> WsConfig.load());
         CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> EnchantLevels.rebuild(registries, client));
@@ -58,7 +66,10 @@ public final class NekoroWorldSetupFabric implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> WsCommands.register(dispatcher));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> StartSetup.onPlayerJoin(handler.getPlayer()));
 
-        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> WaterFill.onBreak(level, pos, state));
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            WaterFill.onBreak(level, pos, state);
+            TreeFelling.onBreak(level, player, pos, state);
+        });
         ServerTickEvents.END_WORLD_TICK.register(level -> {
             WaterFill.onLevelTick(level);
             FabricMobs.removeQueued(level);
@@ -88,13 +99,16 @@ public final class NekoroWorldSetupFabric implements ModInitializer {
                     WsConfig.Worldgen cfg = WsConfig.get().worldgen;
                     BiomeGenerationSettings settings = selection.getBiome().getGenerationSettings();
                     var generation = context.getGenerationSettings();
-                    if (cfg.removeOres || cfg.removeLavaLakes || cfg.removeLavaSprings || cfg.removeGeodes) {
+                    // frozen worlds have no waterfalls: the water springs in rock walls never froze
+                    boolean frozen = WsConfig.get().snow.freezeAllWater && Snow.permafrost(
+                            tag -> selection.hasTag(TagKey.create(Registries.BIOME, tag)), selection.getBiomeKey().location());
+                    if (cfg.removeOres || cfg.removeLavaLakes || cfg.removeLavaSprings || cfg.removeGeodes || frozen) {
                         List<HolderSet<PlacedFeature>> steps = settings.features();
                         GenerationStep.Decoration[] names = GenerationStep.Decoration.values();
                         for (int i = 0; i < steps.size() && i < names.length; i++) {
                             GenerationStep.Decoration step = names[i];
                             for (Holder<PlacedFeature> feature : steps.get(i)) {
-                                if (BiomeCleanup.shouldRemove(cfg, step, feature)) {
+                                if (BiomeCleanup.shouldRemove(cfg, step, feature) || frozen && BiomeCleanup.isWaterSpring(feature)) {
                                     feature.unwrapKey().ifPresent(key -> generation.removeFeature(step, key));
                                 }
                             }

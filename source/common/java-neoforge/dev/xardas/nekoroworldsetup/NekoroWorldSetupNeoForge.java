@@ -33,6 +33,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
+import dev.xardas.nekoroworldsetup.block.WsBlocks;
 import dev.xardas.nekoroworldsetup.worldgen.WorldSetupBiomeModifier;
 
 /** NeoForge entry point: connects NeoForge's events to the shared code. */
@@ -48,6 +49,15 @@ public final class NekoroWorldSetupNeoForge {
     public NekoroWorldSetupNeoForge(IEventBus modBus) {
         WsConfig.load();
         BIOME_MODIFIERS.register(modBus);
+        modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent event) -> {
+            event.register(net.minecraft.core.registries.Registries.BLOCK, helper -> WsBlocks.registerBlocks(helper::register));
+            event.register(net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE, helper -> WsBlocks.registerBlockEntities(helper::register));
+        });
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+            dev.xardas.nekoroworldsetup.neoforge.client.WsNeoForgeClient.init(modBus);
+        }
+        // the game rule map is shared and mods are built in parallel: register on the main thread
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(Permafrost::registerGameRule));
         modBus.addListener((AddPackFindersEvent event) -> {
             if (event.getPackType() != PackType.SERVER_DATA) return;
             RepositorySource source = GlobalDatapacks.source();
@@ -74,6 +84,7 @@ public final class NekoroWorldSetupNeoForge {
         bus.addListener(EventPriority.LOWEST, (BlockEvent.BreakEvent event) -> {
             if (!event.isCanceled() && event.getLevel() instanceof net.minecraft.world.level.Level level) {
                 WaterFill.onBreak(level, event.getPos(), event.getState());
+                TreeFelling.onBreak(level, event.getPlayer(), event.getPos(), event.getState());
             }
         });
         bus.addListener((LevelTickEvent.Post event) -> WaterFill.onLevelTick(event.getLevel()));

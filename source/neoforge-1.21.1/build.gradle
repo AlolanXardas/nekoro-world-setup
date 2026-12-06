@@ -16,6 +16,22 @@ sourceSets.main {
     resources.srcDir '../common/resources'
 }
 
+// dev test client (Claude's screenshot tests): runs\client has its own mods, configs and saves
+runs {
+    configureEach {
+        modSource project.sourceSets.main
+    }
+    client {
+        jvmArgument '-Xmx5G'
+        argument '--width'
+        argument '1600'
+        argument '--height'
+        argument '900'
+        argument '--quickPlaySingleplayer'
+        argument 'snowtest'
+    }
+}
+
 repositories {
     mavenCentral()
 }

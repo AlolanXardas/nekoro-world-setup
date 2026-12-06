@@ -122,6 +122,16 @@ public final class WsConfig {
         public final int sourcesNeeded;
         public final boolean floodHoles;
 
+        public final boolean treeFelling;
+        public final boolean fellNeedAxe;
+        public final int fellMinLeaves;
+        public final int fellMaxRadius;
+        public final int fellMaxLogs;
+        public final IdList fellLeaves;
+        public final IdList fellBuildingBlocks;
+        public final boolean fellKeepTool;
+        public final boolean fellDropsAtCut;
+
         public final boolean fluidBlocks;
         public final boolean noCobblestone;
         public final boolean noStone;
@@ -211,6 +221,21 @@ public final class WsConfig {
             waterFillBlocks = IdList.of(JsonFile.strings(w, "blocks"));
             sourcesNeeded = Math.max(1, Math.min(5, JsonFile.integer(w, "sources_needed", 1)));
             floodHoles = JsonFile.bool(w, "flood_holes", true);
+
+            JsonObject fell = JsonFile.obj(o, "tree_felling");
+            treeFelling = JsonFile.bool(fell, "enabled", false);
+            fellNeedAxe = JsonFile.bool(fell, "need_axe", true);
+            fellMinLeaves = Math.max(1, JsonFile.integer(fell, "min_leaves", 8));
+            fellMaxRadius = Math.max(1, JsonFile.integer(fell, "max_radius", 16));
+            fellMaxLogs = Math.max(1, JsonFile.integer(fell, "max_logs", 1024));
+            List<String> leafList = JsonFile.strings(fell, "leaves");
+            fellLeaves = IdList.of(leafList.isEmpty() ? List.of("#minecraft:leaves", "#minecraft:wart_blocks") : leafList);
+            List<String> buildList = JsonFile.strings(fell, "building_blocks");
+            fellBuildingBlocks = IdList.of(buildList.isEmpty() ? List.of("#minecraft:planks", "#minecraft:stairs",
+                    "#minecraft:slabs", "#minecraft:doors", "#minecraft:beds", "#minecraft:impermeable", "#c:glass_panes")
+                    : buildList);
+            fellKeepTool = JsonFile.bool(fell, "keep_tool", true);
+            fellDropsAtCut = JsonFile.bool(fell, "drops_at_cut", true);
 
             JsonObject f = JsonFile.obj(o, "fluid_blocks");
             fluidBlocks = JsonFile.bool(f, "enabled", true);
@@ -376,7 +401,15 @@ public final class WsConfig {
         public final boolean underTreesSnowfall;
         public final boolean coverPlantsWorldgen;
         public final boolean coverPlantsSnowfall;
+        public final IdList coverAlso;
+        public final boolean keepPlants;
+        public final boolean snowyWalls;
+        public final IdList wallBlocks;
+        public final boolean snowyLeaves;
+        public final boolean snowCaps;
+        public final boolean snowOnPaths;
         public final boolean onLeaves;
+        public final boolean underRoots;
         public final boolean deepSnow;
         public final int deepMin;
         public final int deepMax;
@@ -392,6 +425,7 @@ public final class WsConfig {
         public final IdList permafrostBiomes;
         public final float permafrostTemperature;
         public final boolean permafrostPrecipitation;
+        public final boolean freezeAllWater;
 
         Snow(JsonObject o) {
             JsonObject t = JsonFile.obj(o, "under_trees");
@@ -400,15 +434,24 @@ public final class WsConfig {
             JsonObject cp = JsonFile.obj(o, "cover_plants");
             coverPlantsWorldgen = JsonFile.bool(cp, "world_generation", true);
             coverPlantsSnowfall = JsonFile.bool(cp, "snowfall", true);
+            coverAlso = IdList.of(cp.has("also") ? JsonFile.strings(cp, "also") : List.of("biomesoplenty:huge_clover_petal", "minecraft:moss_carpet"));
+            keepPlants = JsonFile.bool(cp, "keep", true);
+            JsonObject w = JsonFile.obj(o, "snowy_walls");
+            snowyWalls = JsonFile.bool(w, "enabled", true);
+            wallBlocks = IdList.of(w.has("blocks") ? JsonFile.strings(w, "blocks") : List.of("#minecraft:dirt"));
             onLeaves = JsonFile.bool(o, "on_leaves", true);
+            snowyLeaves = JsonFile.bool(o, "snowy_leaves", true);
+            snowCaps = JsonFile.bool(o, "snow_caps", true);
+            snowOnPaths = JsonFile.bool(o, "snow_on_paths", true);
+            underRoots = JsonFile.bool(o, "under_roots", true);
             JsonObject d = JsonFile.obj(o, "deep_snow");
             deepSnow = JsonFile.bool(d, "enabled", false);
             deepMin = Math.max(1, Math.min(7, JsonFile.integer(d, "min_layers", 2)));
-            deepMax = Math.max(deepMin, Math.min(7, JsonFile.integer(d, "max_layers", 5)));
+            deepMax = Math.max(deepMin, Math.min(7, JsonFile.integer(d, "max_layers", 3)));
             JsonObject a = JsonFile.obj(o, "accumulation");
             accumulation = JsonFile.bool(a, "enabled", true);
             snowfallLayers = Math.max(1, Math.min(8, JsonFile.integer(a, "snowfall_layers", 1)));
-            stormLayers = Math.max(1, Math.min(8, JsonFile.integer(a, "storm_layers", 6)));
+            stormLayers = Math.max(1, Math.min(8, JsonFile.integer(a, "storm_layers", 3)));
             smooth = JsonFile.bool(a, "smooth", true);
             JsonObject m = JsonFile.obj(o, "melting");
             meltInWarmBiomes = JsonFile.bool(m, "warm_biomes", false);
@@ -421,6 +464,7 @@ public final class WsConfig {
             permafrostBiomes = IdList.of(p.has("biomes") ? biomes : List.of("#minecraft:is_overworld"));
             permafrostTemperature = (float) Math.min(0.1, JsonFile.number(p, "temperature", -0.5));
             permafrostPrecipitation = JsonFile.bool(p, "precipitation_everywhere", true);
+            freezeAllWater = JsonFile.bool(p, "freeze_all_water", true);
         }
     }
 
@@ -517,6 +561,31 @@ public final class WsConfig {
                 "sources_needed": 1,
                 // also fill small empty holes right next to it, at the same height or lower
                 "flood_holes": true
+              },
+
+              // Breaking a log of a tree with an axe breaks the whole tree. Sneak to break only one log.
+              // Only trees fall: the logs must touch leaves that grew there, which players cannot place, and no log may
+              // touch a building block, so log houses and tree houses stay. Big trees with branches and thick trunks
+              // fall too; the logs below the cut one stay. Dynamic Trees trees are left to that mod.
+              // Works well with fast_leaf_decay of Nekoro Optimization, which makes the leaves fall within a second.
+              "tree_felling": {
+                "enabled": false,
+                "need_axe": true,
+                // how many leaves that grew with the tree the logs must touch
+                "min_leaves": 8,
+                // how far the tree may reach to the sides of the cut log, and how many logs it may have;
+                // a bigger one is not felled at all, as it is more likely a building than a tree
+                "max_radius": 16,
+                "max_logs": 1024,
+                // blocks that count as leaves: ids, whole mods ("minecraft:*") or tags
+                "leaves": ["#minecraft:leaves", "#minecraft:wart_blocks"],
+                // logs that touch one of these belong to a building, so nothing falls
+                "building_blocks": ["#minecraft:planks", "#minecraft:stairs", "#minecraft:slabs", "#minecraft:doors",
+                                    "#minecraft:beds", "#minecraft:impermeable", "#c:glass_panes"],
+                // stop before the axe breaks
+                "keep_tool": true,
+                // the wood drops where the cut log was, not up in the leaves
+                "drops_at_cut": true
               },
 
               // Blocks that lava and water make when they meet. true = that block is not made, the fluids stay as they are.
@@ -732,22 +801,44 @@ public final class WsConfig {
                 "snowfall": true
               },
               // Snow covers grass, ferns and other small plants, so the ground has no gaps without snow.
-              // The plant is gone under the snow.
               "cover_plants": {
                 // when the world generates; also flowers
                 "world_generation": true,
-                // while it snows; only grass, ferns and plants like them, never flowers or crops
-                "snowfall": true
+                // while it snows; grass, ferns and plants like them, flowers too when "keep" is on; never crops
+                "snowfall": true,
+                // other flat blocks on the ground that snow covers when the world generates (ids, "mod:*" or "#tags")
+                "also": ["biomesoplenty:huge_clover_petal", "minecraft:moss_carpet"],
+                // the plant stays inside the snow layer, shown together with it, and is back when the snow melts or
+                // is dug away; false: the plant is gone under the snow
+                "keep": true
+              },
+              // The dirt in the walls of hills and cliffs in snowy biomes turns into snowy dirt, white like snow, so the
+              // walls are not brown under the white snow; also the ground under plants that snow does not cover, like
+              // berry bushes and saplings. Only when the world generates.
+              "snowy_walls": {
+                "enabled": true,
+                // blocks that turn snowy: ids, "mod:*" or "#tags"; they drop dirt
+                "blocks": ["#minecraft:dirt"]
               },
               // Snow stays on the leaves of every tree; Dynamic Trees leaves no longer grow into it and remove it.
               "on_leaves": true,
+              // Only drawn, on each player's own game: leaves in snowy biomes and leaves with snow on top are white.
+              "snowy_leaves": true,
+              // Only drawn, on each player's own game: stairs, slabs, fences and walls under the open sky in snowy biomes
+              // get a thin cap of snow, so roofs and fences look snowy too.
+              "snow_caps": true,
+              // When the world generates, dirt paths in snowy biomes (villages) become dirt under snow.
+              "snow_on_paths": true,
+              // The ground under the low roots around Dynamic Trees trunks turns into snow blocks, because snow
+              // cannot lie on the roots themselves; without it they leave green patches in the snow.
+              "under_roots": true,
 
               // Deeper snow in snowy biomes when the world generates, between these numbers of layers (1-7).
               // The depth changes slowly over the ground, so it looks like smooth drifts.
               "deep_snow": {
                 "enabled": false,
                 "min_layers": 2,
-                "max_layers": 5
+                "max_layers": 3
               },
 
               // Snow piles up while it snows. Vanilla stops at one layer (game rule snowAccumulationHeight).
@@ -756,7 +847,7 @@ public final class WsConfig {
                 // most layers during normal snowfall
                 "snowfall_layers": 1,
                 // most layers during a snowstorm (snow with thunder); drifts vary from place to place up to this
-                "storm_layers": 6,
+                "storm_layers": 3,
                 // a layer never grows higher than its lowest neighbor + 1, so snow stays even
                 "smooth": true
               },
@@ -776,6 +867,8 @@ public final class WsConfig {
 
               // Permafrost: these biomes become cold, so it snows there, snow covers the ground and water freezes.
               // Applies to new chunks when the world generates; snowfall covers old chunks over time.
+              // "enabled" turns it on in every world. For one world, use the Permafrost switch in Create World
+              // (World tab) or the game rule nekoroPermafrost, then restart the world.
               "permafrost": {
                 "enabled": false,
                 // biome ids, "mod:*" or "#tags"
@@ -783,7 +876,9 @@ public final class WsConfig {
                 // vanilla snows below 0.15; snowy plains are 0.0
                 "temperature": -0.5,
                 // snow also falls in biomes without rain, like deserts and savannas
-                "precipitation_everywhere": true
+                "precipitation_everywhere": true,
+                // water freezes down to the bottom, not only on top; also water poured later under the open sky
+                "freeze_all_water": true
               }
             }
             """;

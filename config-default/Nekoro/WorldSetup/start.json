@@ -21,7 +21,7 @@
   "commands": {
     "enabled": false,
     "list": [
-      { "when": "world_created", "command": "worldborder set 8001" },
+      { "when": "world_created", "command": "gamerule doInsomnia false" },
       { "when": "player_first_join", "command": "give @s minecraft:bread 8" }
     ]
   },

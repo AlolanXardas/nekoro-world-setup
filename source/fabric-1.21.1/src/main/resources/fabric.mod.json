@@ -3,7 +3,7 @@
   "id": "nekoroworldsetup",
   "version": "${version}",
   "name": "Nekoro World Setup",
-  "description": "World rules in config files: start commands and game rules, global datapacks, higher enchantment levels, mob spawn filters, recipe changes, water and lava behaviour, a wrapping world edge, void teleport, bone meal on more plants and world generation tweaks. Apart from a fix for the \"Feature order cycle found\" crash, everything is off until you turn it on.",
+  "description": "World, mob and recipe rules for modpacks and servers: start commands and game rules, global datapacks, enchantment rules, mob filters, recipe changes, a wrapping world edge, the Continent world type, snow and permafrost, and a fix for the \"Feature order cycle found\" crash.",
   "authors": [
     "Alolan Xardas"
   ],
@@ -13,6 +13,9 @@
   "entrypoints": {
     "main": [
       "dev.xardas.nekoroworldsetup.fabric.NekoroWorldSetupFabric"
+    ],
+    "client": [
+      "dev.xardas.nekoroworldsetup.fabric.NekoroWorldSetupFabricClient"
     ]
   },
   "mixins": [

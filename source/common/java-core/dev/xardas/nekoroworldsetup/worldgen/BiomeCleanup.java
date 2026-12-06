@@ -72,6 +72,12 @@ public final class BiomeCleanup {
         return false;
     }
 
+    /** Water springs: single water blocks in rock walls. Permafrost with freeze_all_water removes them (no waterfalls). */
+    public static boolean isWaterSpring(Holder<PlacedFeature> feature) {
+        return feature.value().feature().value().config() instanceof SpringConfiguration spring
+                && spring.state.getType().isSame(Fluids.WATER);
+    }
+
     /**
      * Ore features (OreConfiguration, also used for ancient debris) count when one of their target
      * blocks is an ore; that keeps granite, dirt and gravel blobs. Other feature types count by name.

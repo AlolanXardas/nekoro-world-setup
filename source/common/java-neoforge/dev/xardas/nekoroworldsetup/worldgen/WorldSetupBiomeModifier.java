@@ -33,9 +33,13 @@ public final class WorldSetupBiomeModifier implements BiomeModifier {
         if (phase != Phase.REMOVE) return;
         WsConfig.Worldgen cfg = WsConfig.get().worldgen;
         BiomeGenerationSettingsBuilder generation = builder.getGenerationSettings();
-        if (cfg.removeOres || cfg.removeLavaLakes || cfg.removeLavaSprings || cfg.removeGeodes) {
+        // frozen worlds have no waterfalls: the water springs in rock walls never froze
+        boolean frozen = WsConfig.get().snow.freezeAllWater && biome.unwrapKey().map(key -> Snow.permafrost(
+                tag -> biome.is(TagKey.create(Registries.BIOME, tag)), key.location())).orElse(false);
+        if (cfg.removeOres || cfg.removeLavaLakes || cfg.removeLavaSprings || cfg.removeGeodes || frozen) {
             for (GenerationStep.Decoration step : GenerationStep.Decoration.values()) {
-                generation.getFeatures(step).removeIf(feature -> BiomeCleanup.shouldRemove(cfg, step, feature));
+                generation.getFeatures(step).removeIf(feature -> BiomeCleanup.shouldRemove(cfg, step, feature)
+                        || frozen && BiomeCleanup.isWaterSpring(feature));
             }
         }
         if (cfg.removeCarvers) {

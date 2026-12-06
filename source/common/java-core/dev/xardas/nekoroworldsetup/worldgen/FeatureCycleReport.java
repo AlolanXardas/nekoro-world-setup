@@ -29,7 +29,7 @@ public final class FeatureCycleReport {
 
     private FeatureCycleReport() { }
 
-    public static <T> void log(List<T> sources, Function<T, List<HolderSet<PlacedFeature>>> toFeatures) {
+    public static <T> void log(List<T> sources, Function<T, List<HolderSet<PlacedFeature>>> toFeatures, boolean fixed) {
         try {
             Map<Node, Set<Node>> edges = new LinkedHashMap<>();
             Map<Node, String> names = new HashMap<>();
@@ -64,7 +64,8 @@ public final class FeatureCycleReport {
                 sb.append("\n  ").append(names.get(from)).append("  ->  next in ").append(edgeSource.get(key(from, to)));
             }
             sb.append("\n  (back to the first one)");
-            NekoroWorldSetup.LOGGER.error(sb.toString());
+            if (fixed) NekoroWorldSetup.LOGGER.warn(sb.toString());
+            else NekoroWorldSetup.LOGGER.error(sb.toString());
         } catch (RuntimeException e) {
             NekoroWorldSetup.LOGGER.error("Feature order cycle: report failed", e);
         }

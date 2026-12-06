@@ -18,5 +18,8 @@
   // also block mobs that appear without a normal spawn: bees leaving their hive, babies from breeding,
   // mob conversions, built golems, /summon with extra data. Spawn eggs and plain /summon stay allowed.
   // Mods add their own NPCs this way too (MineColonies colonists): in "allow" mode list those mods above.
-  "block_other_spawns": true
+  "block_other_spawns": true,
+  // bosses are never blocked or removed, whatever the list says: the Ender Dragon (its fight in the End
+  // breaks without it), the Wither and every mob in the #c:bosses tag
+  "keep_bosses": true
 }

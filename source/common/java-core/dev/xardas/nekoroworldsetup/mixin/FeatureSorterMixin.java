@@ -30,8 +30,10 @@ public abstract class FeatureSorterMixin {
         } catch (IllegalStateException e) {
             // vanilla calls itself again with findSources = false while narrowing down the biomes; act only once
             if (!findSources) throw e;
-            FeatureCycleReport.log(sources, toFeatures);
-            if (!WsConfig.get().worldgen.fixFeatureOrder) throw e;
+            boolean fix = WsConfig.get().worldgen.fixFeatureOrder;
+            // only an error when the game is about to crash; with the fix it is a warning
+            FeatureCycleReport.log(sources, toFeatures, fix);
+            if (!fix) throw e;
             NekoroWorldSetup.LOGGER.warn("Feature order cycle fixed by Nekoro World Setup (fix_feature_order); generation continues");
             return FeatureOrderFix.sort(sources, toFeatures);
         }

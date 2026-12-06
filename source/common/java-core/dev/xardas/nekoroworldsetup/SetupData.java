@@ -14,7 +14,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /**
  * Saved with the world: whether the first start already ran, which players have joined before, and the wrapping
- * border set by /nekoroborder (NaN = use world.json).
+ * border set by /n border (NaN = use world.json).
  */
 final class SetupData extends SavedData {
     boolean worldSetupDone;

@@ -7,13 +7,19 @@
   "mixins": [
     "AnvilMenuMixin",
     "BeehiveMixin",
+    "BlockDropMixin",
+    "BooleanValueAccessor",
     "ChunkMapContinentMixin",
+    "ChunkSpawnSnowMixin",
     "DensityHolderMixin",
+    "DoublePlantSnowMixin",
     "EnchantmentMixin",
     "ExperienceOrbMendingMixin",
     "FeatureSorterMixin",
+    "GameRulesAccessor",
     "IceBlockMixin",
     "ItemEnchantabilityMixin",
+    "MinecraftServerPermafrostMixin",
     "NoiseBasedAquiferMixin",
     "NoiseBasedChunkGeneratorMixin",
     "NoiseGeneratorSettingsMixin",
@@ -30,7 +36,8 @@
     "VerticalGradientConditionMixin"
   ],
   "client": [
-    "AnvilScreenMixin"
+    "AnvilScreenMixin",
+    "CreateWorldTabMixin"
   ],
   "injectors": {
     "defaultRequire": 1
