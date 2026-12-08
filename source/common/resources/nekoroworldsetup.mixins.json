@@ -15,6 +15,7 @@
     "DoublePlantSnowMixin",
     "EnchantmentMixin",
     "ExperienceOrbMendingMixin",
+    "ExplosionBlocksMixin",
     "FeatureSorterMixin",
     "GameRulesAccessor",
     "IceBlockMixin",
@@ -37,7 +38,9 @@
   ],
   "client": [
     "AnvilScreenMixin",
-    "CreateWorldTabMixin"
+    "CreateWorldTabMixin",
+    "MinecraftPlayStyleMixin",
+    "TitleScreenPlayStyleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

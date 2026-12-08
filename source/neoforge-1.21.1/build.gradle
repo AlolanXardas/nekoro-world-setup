@@ -38,6 +38,8 @@ repositories {
 
 dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
+    // Nekoro Library (optional): only the play style screen uses it
+    compileOnly files("../../../Nekoro Library/release/3/Nekoro-L-3-NeoForge-1.21.1.jar")
 }
 
 processResources {

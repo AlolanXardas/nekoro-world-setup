@@ -27,6 +27,8 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    // Nekoro Library (optional): only the play style screen uses it
+    modCompileOnly files("../../../Nekoro Library/release/3/Nekoro-L-3-Fabric-1.21.1.jar")
 }
 
 processResources {

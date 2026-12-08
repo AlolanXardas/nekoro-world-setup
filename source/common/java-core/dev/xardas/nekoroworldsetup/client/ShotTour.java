@@ -24,7 +24,8 @@ import dev.xardas.nekoroworldsetup.Platform;
  * player is), "inventory", "mouse <x> <y>" (GUI pixels; the real cursor stays), "hover <inventory slot>",
  * "click <x> <y> [mouse button]", "menu <Nekoro menu id>", "eat <item id> ...", "toasts on|off", "key <GLFW code>", "type <text>", "shift on|off" (Nekoro Item Rarity's tooltips as if Shift were
  * held), "call <class> <static method>" (logs the result), "leave" (to the title screen; later lines
- * run without a world), "createworld", "worldtype <preset id>", "tab <index>". Lines starting with # are skipped.
+ * run without a world), "createworld", "worldtype <preset id>", "tab <index>", "pause" (game menu), "button <translation key>" (clicks
+ * that button of the open screen). Lines starting with # are skipped.
  */
 public final class ShotTour {
     private static List<String> lines;
@@ -89,6 +90,8 @@ public final class ShotTour {
         }
     }
 
+    private static int startupTicks;
+
     public static void onClientTick() {
         Minecraft mc = Minecraft.getInstance();
         if (lines == null) {
@@ -109,6 +112,17 @@ public final class ShotTour {
         if (forcedMouse != null) applyMouse(mc, forcedMouse[0], forcedMouse[1]);
         if (noToasts) mc.getToasts().clear();
         MinecraftServer server = mc.getSingleplayerServer();
+        // the play style screen at game start: a screenshot, then it is closed so quick play goes on
+        if (!started && startupTicks >= 0 && mc.screen != null && mc.screen.getClass().getSimpleName().equals("PlayStyleScreen")) {
+            if (++startupTicks == 40) {
+                Screenshot.grab(mc.gameDirectory, "playstyle_startup.png", mc.getMainRenderTarget(),
+                        msg -> NekoroWorldSetup.LOGGER.info("Shot tour: playstyle_startup saved"));
+            } else if (startupTicks == 60) {
+                startupTicks = -1;
+                mc.screen.onClose();
+            }
+            return;
+        }
         // the tour starts in a world; after "leave" it goes on in the title screens
         if (!started && (mc.level == null || mc.player == null || server == null || mc.screen != null)) return;
         if (started && mc.level == null && !left) return;
@@ -274,6 +288,40 @@ public final class ShotTour {
                     mouse(mc, x, y);
                     mc.screen.mouseClicked(x, y, button);
                     mc.screen.mouseReleased(x, y, button);
+                }
+                wait = 10;
+            }
+            case "drag" -> {
+                // drag x1 y1 x2 y2: press, move, release (GUI pixels)
+                if (mc.screen != null) {
+                    double x1 = Double.parseDouble(p[1]), y1 = Double.parseDouble(p[2]);
+                    double x2 = Double.parseDouble(p[3]), y2 = Double.parseDouble(p[4]);
+                    mouse(mc, x1, y1);
+                    mc.screen.mouseClicked(x1, y1, 0);
+                    mc.screen.mouseDragged(x2, y2, 0, x2 - x1, y2 - y1);
+                    mouse(mc, x2, y2);
+                    mc.screen.mouseReleased(x2, y2, 0);
+                }
+                wait = 10;
+            }
+            case "pause" -> {
+                // pause: opens the game menu, as Escape does in a world
+                mc.pauseGame(false);
+                wait = 10;
+            }
+            case "button" -> {
+                // button <translation key>: clicks the button of the open screen with that text (e.g. menu.options)
+                if (mc.screen != null) {
+                    for (var child : mc.screen.children()) {
+                        if (child instanceof net.minecraft.client.gui.components.AbstractWidget w
+                                && w.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                                && t.getKey().equals(p[1])) {
+                            double x = w.getX() + w.getWidth() / 2.0, y = w.getY() + w.getHeight() / 2.0;
+                            mc.screen.mouseClicked(x, y, 0);
+                            mc.screen.mouseReleased(x, y, 0);
+                            break;
+                        }
+                    }
                 }
                 wait = 10;
             }

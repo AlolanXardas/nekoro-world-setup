@@ -1,26 +1,21 @@
 // Nekoro World Setup: what happens when a world starts and when players join.
 // Nekoro Pokemon modpack settings (taken over from World Start Commands).
 {
-  // Game rules, set the first time a world starts with this mod. Any game rule works, modded ones too.
+  // Game rules, set the first time a world starts with this mod, and in existing worlds again when a value
+  // here changes (changes made in game with /gamerule stay until then). Any game rule works, modded ones too.
   // "every_start": true sets them again on every server start (also if someone changed them in game).
   "gamerules": {
     "enabled": true,
     "every_start": false,
     "rules": {
-      "keepInventory": true,
-      "doMobSpawning": false,
+      // keepInventory, doMobSpawning, doFireTick, mobGriefing, randomTickSpeed and a few more come from the
+      // answers of the play style screen (playstyles.json)
       "doPatrolSpawning": false,
-      "doFireTick": false,
       "disableElytraMovementCheck": true,
       "disableRaids": true,
       "doInsomnia": false,
       "doTraderSpawning": false,
       "doWardenSpawning": false,
-      "maxEntityCramming": 4,
-      "mobGriefing": false,
-      "projectilesCanBreakBlocks": false,
-      "randomTickSpeed": 1,
-      "spawnChunkRadius": 0,
       "spawnRadius": 0
     }
   },

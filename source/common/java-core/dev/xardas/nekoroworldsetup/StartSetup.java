@@ -17,11 +17,23 @@ public final class StartSetup {
         boolean firstStart = !data.worldSetupDone;
         CommandSourceStack source = server.createCommandSourceStack();
 
-        if (cfg.gamerules && (firstStart || cfg.gamerulesEveryStart)) {
+        if (cfg.gamerules) {
+            // First start: every rule. Later: only rules whose value in start.json (or a play style answer) changed
+            // since this world last got them, so /gamerule changes made in game stay until then. Worlds from
+            // before this was kept only remember the current values.
+            boolean all = firstStart || cfg.gamerulesEveryStart;
+            int set = 0;
             for (Map.Entry<String, String> rule : cfg.rules.entrySet()) {
-                run(server, source, "gamerule " + rule.getKey() + " " + rule.getValue());
+                boolean changed = data.rulesKnown && !rule.getValue().equals(data.appliedRules.get(rule.getKey()));
+                if (all || changed) {
+                    run(server, source, "gamerule " + rule.getKey() + " " + rule.getValue());
+                    set++;
+                }
+                data.appliedRules.put(rule.getKey(), rule.getValue());
             }
-            NekoroWorldSetup.LOGGER.info("Set {} game rules", cfg.rules.size());
+            data.rulesKnown = true;
+            data.setDirty();
+            if (set > 0) NekoroWorldSetup.LOGGER.info("Set {} game rules", set);
         }
         if (cfg.commands) {
             for (WsConfig.StartCommand cmd : cfg.commandList) {

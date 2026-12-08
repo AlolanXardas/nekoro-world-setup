@@ -1,0 +1,664 @@
+// Nekoro World Setup: play style. A screen at game start asks the questions below, and the answers change the other
+// files of this folder. A square button next to Singleplayer on the title screen opens it again; its Custom button
+// shows the single settings (view "advanced") instead of the general questions (view "simple").
+// "Pokemon" and "Pokemon damage" change config/fightorflight.json5 when a new answer is applied; keep that file in
+// step with the answers in "chosen" below (by_level, strong).
+// Nekoro Pokemon modpack settings. The full description of this file is in the mod's default playstyles.json.
+{
+  "enabled": true,
+  // show the screen at every game start (the screen has a switch for it)
+  "ask_every_start": true,
+  // "simple", "advanced" (Custom) or "files" (the answers are ignored, the files are used as they are)
+  "mode": "simple",
+  // the answers: question id -> chosen option ids. On a dedicated server write them here by hand.
+  "chosen": {"mobs": ["cobblemon"], "villagers": ["on"], "start": ["no_destruction", "keep_inventory", "fps"], "keep_inventory": ["on"], "mob_griefing": ["off"], "explosions": ["off"], "fire": ["off"], "slow_growth": ["on"], "border_wrap": ["on"], "tree_felling": ["off"], "ores": ["random_drop"], "time": ["minecraft"], "graphics": ["unchanged"], "pokemon": ["by_level"], "pokemon_damage": ["strong"]},
+  "questions": [
+    {
+      "id": "mobs",
+      "name": "Mobs",
+      "view": "both",
+      "pick": "one",
+      "options": [
+        {
+          "id": "cobblemon",
+          "name": "Cobblemon only",
+          "description": "Pokemon, villagers, trainers and colonists; no animals or monsters.",
+          "changes": {
+            "start": {
+              "gamerules": {
+                "enabled": true,
+                "rules": {
+                  "doMobSpawning": false
+                }
+              }
+            },
+            "mobs": {
+              "enabled": true,
+              "mode": "allow",
+              "mobs": [
+                "cobblemon:*",
+                "minecolonies:*",
+                "rctmod:*",
+                "minecraft:villager"
+              ]
+            }
+          }
+        },
+        {
+          "id": "monsters",
+          "name": "Cobblemon + monsters",
+          "description": "Also the monsters of Minecraft and other mods, but no animals.",
+          "changes": {
+            "start": {
+              "gamerules": {
+                "enabled": true,
+                "rules": {
+                  "doMobSpawning": true,
+                  "doInsomnia": true,
+                  "doPatrolSpawning": true,
+                  "doWardenSpawning": true
+                }
+              }
+            },
+            "mobs": {
+              "enabled": true,
+              "mode": "allow",
+              "mobs": [
+                "cobblemon:*",
+                "minecolonies:*",
+                "rctmod:*",
+                "minecraft:villager",
+                "@monster"
+              ]
+            }
+          }
+        },
+        {
+          "id": "all",
+          "name": "All mobs",
+          "description": "Every mob of Minecraft and the mods.",
+          "changes": {
+            "start": {
+              "gamerules": {
+                "enabled": true,
+                "rules": {
+                  "doMobSpawning": true,
+                  "doInsomnia": true,
+                  "doPatrolSpawning": true,
+                  "doWardenSpawning": true,
+                  "doTraderSpawning": true,
+                  "disableRaids": false
+                }
+              }
+            },
+            "mobs": {
+              "enabled": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pokemon",
+      "name": "Pokemon",
+      "view": "both",
+      "pick": "one",
+      "options": [
+        {
+          "id": "flee",
+          "name": "Always flee",
+          "description": "Wild Pokemon run away when hit and never attack.",
+          "changes": {
+            "client": {
+              "autoconfig": {
+                "me.rufia.fightorflight.config.FightOrFlightCommonConfigModel": {
+                  "do_pokemon_attack": false,
+                  "do_pokemon_attack_unprovoked": false,
+                  "alpha_always_aggressive": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "by_level",
+          "name": "By level",
+          "description": "Wild Pokemon fight back when hit; strong, high-level ones also attack first in the dark. Alphas always attack.",
+          "changes": {
+            "client": {
+              "autoconfig": {
+                "me.rufia.fightorflight.config.FightOrFlightCommonConfigModel": {
+                  "do_pokemon_attack": true,
+                  "do_pokemon_attack_unprovoked": true,
+                  "light_dependent_unprovoked_attack": true,
+                  "alpha_always_aggressive": true,
+                  "aggressive_threshold": 100.0,
+                  "neutral_threshold": 20.0,
+                  "minimum_attack_level": 5,
+                  "minimum_attack_unprovoked_level": 10
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "aggressive",
+          "name": "Always aggressive",
+          "description": "Every wild Pokemon attacks on sight, by day too.",
+          "changes": {
+            "client": {
+              "autoconfig": {
+                "me.rufia.fightorflight.config.FightOrFlightCommonConfigModel": {
+                  "do_pokemon_attack": true,
+                  "do_pokemon_attack_unprovoked": true,
+                  "light_dependent_unprovoked_attack": false,
+                  "alpha_always_aggressive": true,
+                  "aggressive_threshold": -1000.0,
+                  "neutral_threshold": -1000.0,
+                  "minimum_attack_level": 1,
+                  "minimum_attack_unprovoked_level": 1
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pokemon_damage",
+      "name": "Pokemon damage",
+      "view": "both",
+      "pick": "one",
+      "options": [
+        {
+          "id": "normal",
+          "name": "Normal",
+          "description": "At most 3 hearts per hit before armor.",
+          "changes": {
+            "client": {
+              "autoconfig": {
+                "me.rufia.fightorflight.config.FightOrFlightCommonConfigModel": {
+                  "max_bonus_from_stat": 4.0
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "strong",
+          "name": "Strong",
+          "description": "At most 6 hearts per hit before armor.",
+          "changes": {
+            "client": {
+              "autoconfig": {
+                "me.rufia.fightorflight.config.FightOrFlightCommonConfigModel": {
+                  "max_bonus_from_stat": 8.0
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "very_strong",
+          "name": "Very strong",
+          "description": "At most 9 hearts per hit before armor.",
+          "changes": {
+            "client": {
+              "autoconfig": {
+                "me.rufia.fightorflight.config.FightOrFlightCommonConfigModel": {
+                  "max_bonus_from_stat": 12.0
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "villagers",
+      "name": "Villagers",
+      "description": "Villagers spawn; only for Cobblemon only and Cobblemon and monsters.",
+      "view": "advanced",
+      "pick": "switch",
+      "options": [
+        {
+          "id": "on",
+          "changes": {}
+        },
+        {
+          "id": "off",
+          "changes": {
+            "mobs": {
+              "mobs-": [
+                "minecraft:villager"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "name": "Startup settings",
+      "view": "simple",
+      "pick": "many",
+      "options": [
+        {
+          "id": "no_destruction",
+          "name": "No world destruction",
+          "description": "Explosions, fire and mobs break no blocks.",
+          "changes": {
+            "start": {
+              "gamerules": {
+                "enabled": true,
+                "rules": {
+                  "mobGriefing": false,
+                  "projectilesCanBreakBlocks": false,
+                  "doFireTick": false
+                }
+              }
+            },
+            "world": {
+              "explosions_break_blocks": false
+            }
+          }
+        },
+        {
+          "id": "keep_inventory",
+          "name": "Keep inventory",
+          "description": "Items stay with you when you die.",
+          "changes": {
+            "start": {
+              "gamerules": {
+                "enabled": true,
+                "rules": {
+                  "keepInventory": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "fps",
+          "name": "FPS+",
+          "description": "Less work for the game: no spreading fire, slower plant growth, fewer mobs in one place.",
+          "changes": {
+            "start": {
+              "gamerules": {
+                "enabled": true,
+                "rules": {
+                  "doFireTick": false,
+                  "randomTickSpeed": 1,
+                  "maxEntityCramming": 4,
+                  "spawnChunkRadius": 0
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "keep_inventory",
+      "name": "Keep inventory",
+      "description": "Items stay with you when you die.",
+      "view": "advanced",
+      "pick": "switch",
+      "options": [
+        {
+          "id": "on",
+          "changes": {
+            "start": {
+              "gamerules": {
+                "enabled": true,
+                "rules": {
+                  "keepInventory": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "off",
+          "changes": {
+            "start": {
+              "gamerules": {
+                "enabled": true,
+                "rules": {
+                  "keepInventory": false
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mob_griefing",
+      "name": "Mobs break blocks",
+      "description": "Creepers, Endermen and other mobs change blocks.",
+      "view": "advanced",
+      "pick": "switch",
+      "options": [
+        {
+          "id": "on",
+          "changes": {
+            "start": {
+              "gamerules": {
+                "enabled": true,
+                "rules": {
+                  "mobGriefing": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "off",
+          "changes": {
+            "start": {
+              "gamerules": {
+                "enabled": true,
+                "rules": {
+                  "mobGriefing": false
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "explosions",
+      "name": "Explosions break blocks",
+      "description": "TNT, beds and other explosions break blocks and start fires.",
+      "view": "advanced",
+      "pick": "switch",
+      "options": [
+        {
+          "id": "on",
+          "changes": {
+            "world": {
+              "explosions_break_blocks": true
+            }
+          }
+        },
+        {
+          "id": "off",
+          "changes": {
+            "world": {
+              "explosions_break_blocks": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fire",
+      "name": "Fire spreads",
+      "description": "Fire spreads and burns blocks.",
+      "view": "advanced",
+      "pick": "switch",
+      "options": [
+        {
+          "id": "on",
+          "changes": {
+            "start": {
+              "gamerules": {
+                "enabled": true,
+                "rules": {
+                  "doFireTick": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "off",
+          "changes": {
+            "start": {
+              "gamerules": {
+                "enabled": true,
+                "rules": {
+                  "doFireTick": false
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "slow_growth",
+      "name": "Slow growth",
+      "description": "Plants grow and leaves decay three times slower; saves FPS.",
+      "view": "advanced",
+      "pick": "switch",
+      "options": [
+        {
+          "id": "on",
+          "changes": {
+            "start": {
+              "gamerules": {
+                "enabled": true,
+                "rules": {
+                  "randomTickSpeed": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "off",
+          "changes": {
+            "start": {
+              "gamerules": {
+                "enabled": true,
+                "rules": {
+                  "randomTickSpeed": 3
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "border_wrap",
+      "name": "Wrapping border",
+      "description": "Walking into the world's edge takes you to the opposite side.",
+      "view": "advanced",
+      "pick": "switch",
+      "options": [
+        {
+          "id": "on",
+          "changes": {
+            "world": {
+              "border_wrap": {
+                "enabled": true
+              }
+            }
+          }
+        },
+        {
+          "id": "off",
+          "changes": {
+            "world": {
+              "border_wrap": {
+                "enabled": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tree_felling",
+      "name": "Tree felling",
+      "description": "Cutting a tree with an axe fells the whole tree.",
+      "view": "advanced",
+      "pick": "switch",
+      "options": [
+        {
+          "id": "on",
+          "changes": {
+            "world": {
+              "tree_felling": {
+                "enabled": true
+              }
+            }
+          }
+        },
+        {
+          "id": "off",
+          "changes": {
+            "world": {
+              "tree_felling": {
+                "enabled": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ores",
+      "name": "Ores",
+      "view": "both",
+      "pick": "one",
+      "options": [
+        {
+          "id": "random_drop",
+          "name": "Only Random Drop",
+          "description": "No ores in the world; ores and metals drop from mining stone.",
+          "changes": {
+            "worldgen": {
+              "remove_ores": true
+            }
+          }
+        },
+        {
+          "id": "ores",
+          "name": "Ores and Random Drop",
+          "description": "Ores generate as usual, and mining stone still drops them sometimes.",
+          "changes": {
+            "worldgen": {
+              "remove_ores": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "name": "Time",
+      "view": "both",
+      "pick": "one",
+      "options": [
+        {
+          "id": "minecraft",
+          "name": "Minecraft time",
+          "description": "Days and nights as usual.",
+          "changes": {
+            "world": {
+              "real_time": {
+                "enabled": false
+              }
+            }
+          }
+        },
+        {
+          "id": "real",
+          "name": "Real time",
+          "description": "Day and night follow the clock of the computer or server.",
+          "changes": {
+            "world": {
+              "real_time": {
+                "enabled": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "graphics",
+      "name": "Graphics",
+      "view": "both",
+      "pick": "one",
+      "options": [
+        {
+          "id": "unchanged",
+          "name": "Unchanged",
+          "description": "Your own video settings stay as they are."
+        },
+        {
+          "id": "pretty",
+          "name": "Pretty",
+          "description": "Shaders on and higher video settings.",
+          "changes": {
+            "client": {
+              "options": {
+                "graphicsMode": 1,
+                "renderDistance": 12,
+                "simulationDistance": 8,
+                "entityShadows": true,
+                "particles": 0,
+                "biomeBlendRadius": 2,
+                "renderClouds": "\"true\"",
+                "ao": true,
+                "entityDistanceScaling": 1.0
+              },
+              "files": {
+                "sodium-options.json": {
+                  "quality": {
+                    "leaves_quality": "FANCY",
+                    "weather_quality": "FANCY"
+                  }
+                },
+                "iris.properties": {
+                  "enableShaders": "true",
+                  "shaderPack": "Nostalgia_v5.1.zip"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "performance",
+          "name": "Performance",
+          "description": "Shaders off, the lowest video settings and at most 60 FPS.",
+          "changes": {
+            "client": {
+              "options": {
+                "graphicsMode": 0,
+                "renderDistance": 6,
+                "simulationDistance": 5,
+                "maxFps": 60,
+                "enableVsync": false,
+                "entityShadows": false,
+                "particles": 2,
+                "biomeBlendRadius": 0,
+                "renderClouds": "\"false\"",
+                "ao": false,
+                "entityDistanceScaling": 0.5
+              },
+              "files": {
+                "sodium-options.json": {
+                  "quality": {
+                    "leaves_quality": "FAST",
+                    "weather_quality": "FAST",
+                    "enable_vignette": false
+                  }
+                },
+                "iris.properties": {
+                  "enableShaders": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

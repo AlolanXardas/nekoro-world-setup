@@ -5,5 +5,17 @@
   "nekoroworldsetup.create_world.permafrost": "Permafrost",
   "nekoroworldsetup.create_world.permafrost.info": "Every biome is cold: snow instead of rain, and water freezes.",
   "gamerule.nekoroPermafrost": "Permafrost",
-  "gamerule.nekoroPermafrost.description": "Every biome is cold. A change takes effect after the world restarts."
+  "gamerule.nekoroPermafrost.description": "Every biome is cold. A change takes effect after the world restarts.",
+  "nekoroworldsetup.playstyle.title": "Play Style",
+  "nekoroworldsetup.playstyle.title.custom": "Play Style: Custom",
+  "nekoroworldsetup.playstyle.note": "Not every option works in worlds generated earlier.",
+  "nekoroworldsetup.playstyle.custom": "Custom: single settings",
+  "nekoroworldsetup.playstyle.on": "On",
+  "nekoroworldsetup.playstyle.off": "Off",
+  "nekoroworldsetup.playstyle.ask.on": "Ask at every start: On",
+  "nekoroworldsetup.playstyle.ask.off": "Ask at every start: Off",
+  "nekoroworldsetup.playstyle.apply": "Apply",
+  "nekoroworldsetup.playstyle.cancel": "Cancel",
+  "nekoroworldsetup.playstyle.close": "Close",
+  "nekoroworldsetup.playstyle.button": "Play Style"
 }

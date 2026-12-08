@@ -37,6 +37,25 @@ final class SnowSurvey {
         dispatcher.register(Commands.literal("nwstest").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("snow").then(Commands.argument("radius", IntegerArgumentType.integer(1, 512))
                         .executes(ctx -> survey(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "radius")))))
+                // nwstest playstyle <question> <option>: applies that option's "client" "autoconfig" part (other mods'
+                // configs, e.g. Fight or Flight) on a server, where the play style screen cannot be used
+                .then(Commands.literal("playstyle").then(Commands.argument("question", com.mojang.brigadier.arguments.StringArgumentType.word())
+                        .then(Commands.argument("option", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
+                            String q = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "question");
+                            String o = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "option");
+                            for (PlayStyles.Question question : WsConfig.get().playStyles.questions) {
+                                if (!question.id().equals(q)) continue;
+                                for (PlayStyles.Option option : question.options()) {
+                                    if (!option.id().equals(o)) continue;
+                                    com.google.gson.JsonObject c = JsonFile.obj(JsonFile.obj(option.changes(), "client"), "autoconfig");
+                                    for (String cls : c.keySet()) OtherConfigs.setAutoConfig(cls, c.getAsJsonObject(cls));
+                                    NekoroWorldSetup.LOGGER.info("Play style test: applied {} {}", q, o);
+                                    return 1;
+                                }
+                            }
+                            NekoroWorldSetup.LOGGER.info("Play style test: no option {} {}", q, o);
+                            return 0;
+                        }))))
                 // /execute as <player> run nwstest fell <pos>: the player breaks that block like with the mouse
                 // (tree_felling test), then the logs and dropped items left around it are counted
                 .then(Commands.literal("fell").then(Commands.argument("pos",

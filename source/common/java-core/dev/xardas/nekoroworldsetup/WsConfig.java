@@ -28,8 +28,10 @@ public final class WsConfig {
     public final Worldgen worldgen;
     public final Recipes recipes;
     public final Snow snow;
+    public final PlayStyles playStyles;
 
-    private WsConfig(Start start, World world, Mobs mobs, Worldgen worldgen, Recipes recipes, Snow snow) {
+    private WsConfig(PlayStyles playStyles, Start start, World world, Mobs mobs, Worldgen worldgen, Recipes recipes, Snow snow) {
+        this.playStyles = playStyles;
         this.start = start;
         this.world = world;
         this.mobs = mobs;
@@ -49,13 +51,15 @@ public final class WsConfig {
 
     public static synchronized void load() {
         Path dir = dir();
-        current = new WsConfig(
-                new Start(JsonFile.read(dir.resolve("start.json"), DEFAULT_START)),
-                new World(JsonFile.read(dir.resolve("world.json"), DEFAULT_WORLD)),
-                new Mobs(JsonFile.read(dir.resolve("mobs.json"), DEFAULT_MOBS)),
-                new Worldgen(JsonFile.read(dir.resolve("worldgen.json"), DEFAULT_WORLDGEN)),
-                new Recipes(JsonFile.read(dir.resolve("recipes.json"), DEFAULT_RECIPES)),
-                new Snow(JsonFile.read(dir.resolve("snow.json"), DEFAULT_SNOW)));
+        // the chosen play style's values are laid over the files (playstyles.json)
+        PlayStyles p = PlayStyles.read(dir);
+        current = new WsConfig(p,
+                new Start(p.apply("start", JsonFile.read(dir.resolve("start.json"), DEFAULT_START))),
+                new World(p.apply("world", JsonFile.read(dir.resolve("world.json"), DEFAULT_WORLD))),
+                new Mobs(p.apply("mobs", JsonFile.read(dir.resolve("mobs.json"), DEFAULT_MOBS))),
+                new Worldgen(p.apply("worldgen", JsonFile.read(dir.resolve("worldgen.json"), DEFAULT_WORLDGEN))),
+                new Recipes(p.apply("recipes", JsonFile.read(dir.resolve("recipes.json"), DEFAULT_RECIPES))),
+                new Snow(p.apply("snow", JsonFile.read(dir.resolve("snow.json"), DEFAULT_SNOW))));
     }
 
     // ---- start.json
@@ -122,6 +126,7 @@ public final class WsConfig {
         public final int sourcesNeeded;
         public final boolean floodHoles;
 
+        public final boolean explosionsBreakBlocks;
         public final boolean treeFelling;
         public final boolean fellNeedAxe;
         public final int fellMinLeaves;
@@ -222,6 +227,7 @@ public final class WsConfig {
             sourcesNeeded = Math.max(1, Math.min(5, JsonFile.integer(w, "sources_needed", 1)));
             floodHoles = JsonFile.bool(w, "flood_holes", true);
 
+            explosionsBreakBlocks = JsonFile.bool(o, "explosions_break_blocks", true);
             JsonObject fell = JsonFile.obj(o, "tree_felling");
             treeFelling = JsonFile.bool(fell, "enabled", false);
             fellNeedAxe = JsonFile.bool(fell, "need_axe", true);
@@ -289,6 +295,8 @@ public final class WsConfig {
         public final boolean enabled;
         public final boolean allowMode;
         public final IdList mobs;
+        /** Spawn groups from the list ("@monster"). */
+        public final Set<net.minecraft.world.entity.MobCategory> categories = EnumSet.noneOf(net.minecraft.world.entity.MobCategory.class);
         public final Set<MobSpawnType> spawnTypes = EnumSet.noneOf(MobSpawnType.class);
         public final boolean removeExisting;
         public final boolean blockOtherSpawns;
@@ -297,7 +305,20 @@ public final class WsConfig {
         Mobs(JsonObject o) {
             enabled = JsonFile.bool(o, "enabled", false);
             allowMode = JsonFile.string(o, "mode", "block").equalsIgnoreCase("allow");
-            mobs = IdList.of(JsonFile.strings(o, "mobs"));
+            List<String> entries = new ArrayList<>();
+            for (String entry : JsonFile.strings(o, "mobs")) {
+                String e = entry.trim();
+                if (!e.startsWith("@")) {
+                    entries.add(e);
+                    continue;
+                }
+                try {
+                    categories.add(net.minecraft.world.entity.MobCategory.valueOf(e.substring(1).toUpperCase(Locale.ROOT)));
+                } catch (IllegalArgumentException ex) {
+                    NekoroWorldSetup.LOGGER.warn("Unknown spawn group \"{}\" in mobs.json", e);
+                }
+            }
+            mobs = IdList.of(entries);
             for (String type : JsonFile.strings(o, "spawn_types")) {
                 try {
                     spawnTypes.add(MobSpawnType.valueOf(type.trim().toUpperCase(Locale.ROOT)));
@@ -474,7 +495,8 @@ public final class WsConfig {
             // Nekoro World Setup: what happens when a world starts and when players join.
             // Everything is off until you turn it on. Changes need a server restart.
             {
-              // Game rules, set the first time a world starts with this mod. Any game rule works, modded ones too.
+              // Game rules, set the first time a world starts with this mod, and in existing worlds again when a value
+              // here changes (changes made in game with /gamerule stay until then). Any game rule works, modded ones too.
               // "every_start": true sets them again on every server start (also if someone changed them in game).
               "gamerules": {
                 "enabled": false,
@@ -562,6 +584,10 @@ public final class WsConfig {
                 // also fill small empty holes right next to it, at the same height or lower
                 "flood_holes": true
               },
+
+              // false: explosions (TNT, creepers, beds, ghast fireballs, end crystals...) hurt but break no blocks and
+              // start no fires. The game rule mobGriefing only covers mobs, not TNT.
+              "explosions_break_blocks": true,
 
               // Breaking a log of a tree with an axe breaks the whole tree. Sneak to break only one log.
               // Only trees fall: the logs must touch leaves that grew there, which players cannot place, and no log may
@@ -672,7 +698,9 @@ public final class WsConfig {
               // "block": the mobs listed below cannot spawn
               // "allow": only the mobs listed below can spawn, every other mob is blocked
               "mode": "block",
-              // ids ("minecraft:zombie"), whole mods ("minecraft:*") or entity tags ("#minecraft:raiders")
+              // ids ("minecraft:zombie"), whole mods ("minecraft:*"), entity tags ("#minecraft:raiders") or spawn groups
+              // ("@monster", "@creature", "@ambient", "@water_creature", "@water_ambient", "@axolotls",
+              // "@underground_water_creature", "@misc")
               "mobs": ["minecraft:phantom"],
               // the kinds of spawning that are checked; kinds not listed are always allowed.
               // All kinds: natural, chunk_generation, structure, spawner, trial_spawner, patrol, event, reinforcement,
